@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Menu, X } from "lucide-react";
-import clsx from "clsx";
 import { Magnetic } from "./Magnetic";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
@@ -15,49 +14,34 @@ const links = [
   { href: "#contact", label: "Kontak" },
 ];
 
+/** Menu hitam kecil yang menempel di tengah atas. Selalu gelap, juga di mode terang. */
 export function Navbar({ name }: { name: string }) {
-  const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
-  useEffect(() => {
-    const on = () => setScrolled(window.scrollY > 20);
-    on();
-    window.addEventListener("scroll", on, { passive: true });
-    return () => window.removeEventListener("scroll", on);
-  }, []);
-
   const initials = name.split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase();
 
   return (
-    <header className="fixed inset-x-0 top-4 z-50 px-4">
-      <nav
-        className={clsx(
-          "mx-auto flex max-w-5xl items-center justify-between rounded-full border px-3 py-2 transition-all duration-300",
-          scrolled ? "border-white/10 bg-ink-900/80 shadow-2xl shadow-black/40 backdrop-blur-xl" : "border-transparent bg-transparent",
-        )}
-      >
-        <a href="#top" className="flex items-center gap-2 pl-1 font-display font-bold">
-          <span className="grid h-9 w-9 place-items-center rounded-full bg-accent text-sm text-black">{initials}</span>
-          <span className="hidden sm:block">{name}</span>
-        </a>
-        <ul className="hidden items-center gap-1 md:flex">
+    <header className="always-dark pointer-events-none fixed inset-x-0 top-0 z-50 flex flex-col items-center px-4">
+      <nav className="pointer-events-auto flex items-center gap-3 rounded-b-3xl bg-[#000] px-3 pb-2 pt-2.5 shadow-2xl shadow-black/40 lg:gap-5 lg:px-4">
+        <a href="#top" aria-label={name} title={name} className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-accent font-display text-xs font-bold text-black">{initials}</a>
+        <ul className="hidden items-center md:flex">
           {links.map((l) => (
             <li key={l.href}>
-              <a href={l.href} className="rounded-full px-4 py-2 text-sm text-zinc-400 transition hover:bg-white/5 hover:text-white">{l.label}</a>
+              <a href={l.href} className="block rounded-full px-2.5 py-1.5 text-[13px] text-[#e1e0cc]/80 transition hover:text-[#f7ead2] lg:px-3.5">{l.label}</a>
             </li>
           ))}
         </ul>
         <div className="flex items-center gap-2">
-          <ThemeToggle />
+          <ThemeToggle className="!h-8 !w-8" />
           <Magnetic className="hidden md:inline-block" strength={0.25}>
-            <a href="#contact" className="block rounded-full bg-white px-5 py-2 text-sm font-semibold text-ink transition hover:bg-accent hover:text-black">Hubungi saya</a>
+            <a href="#contact" className="block whitespace-nowrap rounded-full bg-[#f7ead2] px-4 py-1.5 text-[13px] font-semibold text-black transition hover:bg-accent">Hubungi saya</a>
           </Magnetic>
-          <button className="p-2 md:hidden" onClick={() => setOpen(!open)} aria-label="Menu">{open ? <X /> : <Menu />}</button>
+          <button className="grid h-9 w-9 place-items-center md:hidden" onClick={() => setOpen(!open)} aria-label="Menu" aria-expanded={open}>{open ? <X size={20} /> : <Menu size={20} />}</button>
         </div>
       </nav>
       {open && (
-        <div className="mx-auto mt-2 max-w-5xl rounded-3xl border border-white/10 bg-ink-900/95 p-3 backdrop-blur-xl md:hidden">
+        <div className="pointer-events-auto mt-2 w-full max-w-sm rounded-3xl bg-[#000]/95 p-3 shadow-2xl shadow-black/40 md:hidden">
           {links.map((l) => (
-            <a key={l.href} href={l.href} onClick={() => setOpen(false)} className="block rounded-2xl px-4 py-3 text-zinc-300 hover:bg-white/5">{l.label}</a>
+            <a key={l.href} href={l.href} onClick={() => setOpen(false)} className="block rounded-2xl px-4 py-3 text-[#e1e0cc] hover:bg-white/10">{l.label}</a>
           ))}
         </div>
       )}

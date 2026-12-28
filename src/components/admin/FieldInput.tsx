@@ -4,31 +4,30 @@ import { useRef, useState } from "react";
 import { FileText, ImageUp, Loader2, X } from "lucide-react";
 import { isPdf } from "@/lib/file";
 import type { Field } from "@/lib/resources";
+import { btnGhost, inputCls } from "./ui";
 
-const inputCls =
-  "w-full rounded-lg border border-white/10 bg-ink-900 px-3 py-2 text-sm text-white placeholder:text-zinc-600 outline-none transition focus:border-accent/60 focus:ring-2 focus:ring-accent/20";
 
-export function FieldInput({ field, value }: { field: Field; value: unknown }) {
+export function FieldInput({ field, value, onTouch }: { field: Field; value: unknown; onTouch?: () => void }) {
   const id = `f-${field.name}`;
 
   if (field.type === "checkbox") {
     return (
-      <label htmlFor={id} className="flex cursor-pointer items-center gap-3 rounded-lg border border-white/10 bg-ink-900 px-3 py-2.5 text-sm text-zinc-300">
-        <input id={id} name={field.name} type="checkbox" defaultChecked={Boolean(value)} className="h-4 w-4 accent-[#c6f432]" />
+      <label htmlFor={id} className="flex h-full min-h-11 cursor-pointer items-center justify-between gap-4 text-[.95rem] text-zinc-200">
         {field.label}
+        <input id={id} name={field.name} type="checkbox" role="switch" defaultChecked={Boolean(value)} className="admin-switch" />
       </label>
     );
   }
 
   return (
-    <div className="space-y-1.5">
-      <label htmlFor={id} className="block text-xs font-medium uppercase tracking-wide text-zinc-400">
-        {field.label} {field.required && <span className="text-accent">*</span>}
+    <div className="space-y-2">
+      <label htmlFor={id} className="block text-sm font-medium text-zinc-300">
+        {field.label} {field.required && <span className="font-normal text-zinc-500">(wajib)</span>}
       </label>
       {field.type === "textarea" ? (
         <textarea id={id} name={field.name} rows={field.name === "content" || field.name === "bio" ? 8 : 4} defaultValue={(value as string) ?? ""} placeholder={field.placeholder} required={field.required} className={inputCls} />
       ) : field.type === "image" ? (
-        <ImageField id={id} name={field.name} initial={(value as string) ?? ""} />
+        <ImageField id={id} name={field.name} initial={(value as string) ?? ""} onTouch={onTouch} />
       ) : field.type === "select" ? (
         <select id={id} name={field.name} defaultValue={(value as string) ?? ""} className={inputCls}>
           {!field.required && <option value="">—</option>}
@@ -47,12 +46,12 @@ export function FieldInput({ field, value }: { field: Field; value: unknown }) {
           className={inputCls}
         />
       )}
-      {field.help && <p className="text-xs text-zinc-500">{field.help}</p>}
+      {field.help && <p className="text-sm text-zinc-500">{field.help}</p>}
     </div>
   );
 }
 
-function ImageField({ id, name, initial }: { id: string; name: string; initial: string }) {
+function ImageField({ id, name, initial, onTouch }: { id: string; name: string; initial: string; onTouch?: () => void }) {
   const [url, setUrl] = useState(initial);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
@@ -69,6 +68,7 @@ function ImageField({ id, name, initial }: { id: string; name: string; initial: 
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Upload gagal");
       setUrl(json.url);
+      onTouch?.();
     } catch (e) {
       setErr((e as Error).message);
     } finally {
@@ -79,7 +79,7 @@ function ImageField({ id, name, initial }: { id: string; name: string; initial: 
 
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
-      <div className="relative flex h-24 w-full shrink-0 items-center justify-center overflow-hidden rounded-lg border border-dashed border-white/15 bg-ink-900 sm:w-36">
+      <div className="relative flex h-40 w-full shrink-0 items-center justify-center overflow-hidden rounded-xl bg-ink-700 sm:h-32 sm:w-48">
         {url ? (
           <>
             {isPdf(url) ? (
@@ -90,22 +90,22 @@ function ImageField({ id, name, initial }: { id: string; name: string; initial: 
               // eslint-disable-next-line @next/next/no-img-element
               <img loading="lazy" decoding="async" src={url} alt="" className="h-full w-full object-cover" />
             )}
-            <button type="button" onClick={() => setUrl("")} className="absolute right-1 top-1 rounded-full bg-black/70 p-1 text-[#fff] hover:bg-black" aria-label="Hapus gambar">
-              <X size={12} />
+            <button type="button" onClick={() => { setUrl(""); onTouch?.(); }} className="absolute right-2 top-2 grid h-8 w-8 place-items-center rounded-full bg-black/75 text-[#fff] hover:bg-black" aria-label="Hapus gambar">
+              <X size={16} />
             </button>
           </>
         ) : (
-          <span className="text-xs text-zinc-600">Belum ada gambar</span>
+          <span className="text-sm text-zinc-500">Belum ada gambar</span>
         )}
       </div>
       <div className="flex-1 space-y-2">
-        <input id={id} name={name} value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://... atau upload gambar / PDF" className={inputCls} />
+        <input id={id} name={name} value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://... atau unggah gambar / PDF" className={inputCls} />
         <input ref={fileRef} type="file" accept="image/*,application/pdf" hidden onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
-        <button type="button" disabled={busy} onClick={() => fileRef.current?.click()} className="inline-flex items-center gap-2 rounded-lg border border-white/10 px-3 py-1.5 text-xs text-zinc-300 transition hover:border-accent/50 hover:text-white disabled:opacity-50">
+        <button type="button" disabled={busy} onClick={() => fileRef.current?.click()} className={btnGhost}>
           {busy ? <Loader2 size={14} className="animate-spin" /> : <ImageUp size={14} />}
-          {busy ? "Mengupload..." : "Upload file"}
+          {busy ? "Mengunggah..." : "Unggah file"}
         </button>
-        {err && <p className="text-xs text-red-400">{err}</p>}
+        {err && <p className="text-sm text-red-400 light:text-red-700">{err}</p>}
       </div>
     </div>
   );

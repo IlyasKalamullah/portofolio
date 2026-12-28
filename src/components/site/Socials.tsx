@@ -1,3 +1,4 @@
+import clsx from "clsx";
 import { Globe, Mail } from "lucide-react";
 import type { Profile } from "@prisma/client";
 import { GithubIcon, InstagramIcon, LinkedinIcon, WhatsappIcon, XIcon } from "./Icons";
@@ -14,13 +15,16 @@ export function socialLinks(p: Profile) {
   ].filter(Boolean) as { href: string; label: string; icon: React.ComponentType<{ size?: number }> }[];
 }
 
-export function Socials({ profile }: { profile: Profile }) {
+export function Socials({ profile, compact = false }: { profile: Profile; compact?: boolean }) {
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className={clsx("flex flex-wrap", compact ? "gap-1.5" : "gap-2")}>
       {socialLinks(profile).map(({ href, label, icon: Icon }) => (
         <a key={label} href={href} target="_blank" rel="noreferrer" aria-label={label} title={label}
-          className="grid h-11 w-11 place-items-center rounded-full border border-white/10 text-zinc-400 transition hover:-translate-y-0.5 hover:border-accent/50 hover:text-accent">
-          <Icon size={18} />
+          className={clsx(
+            "grid place-items-center rounded-full border transition hover:-translate-y-0.5 hover:border-accent/50 hover:text-accent",
+            compact ? "h-9 w-9 border-white/25 bg-black/30 text-zinc-200" : "h-11 w-11 border-white/10 text-zinc-400",
+          )}>
+          <Icon size={compact ? 15 : 18} />
         </a>
       ))}
     </div>

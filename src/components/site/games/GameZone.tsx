@@ -3,28 +3,34 @@
 import { useState } from "react";
 import clsx from "clsx";
 import { Bug, Footprints } from "lucide-react";
+import { useTabKeys } from "@/lib/useTabKeys";
 import { BugSmasher } from "./BugSmasher";
 import { DevRunner } from "./DevRunner";
 
-const tabs = [
-  { key: "smash", label: "Bug Smasher", icon: Bug },
-  { key: "run", label: "Dev Runner", icon: Footprints },
+const games = [
+  { key: "smash", label: "Bug Smasher", desc: "Pukul bug secepatnya, jangan sampai kena fitur.", icon: Bug },
+  { key: "run", label: "Dev Runner", desc: "Lompati bug dan kumpulkan kopi sejauh mungkin.", icon: Footprints },
 ] as const;
 
+/** Pilih kaset di samping, mainkan di layar besar. */
 export default function GameZone() {
-  const [tab, setTab] = useState<(typeof tabs)[number]["key"]>("smash");
+  const [tab, setTab] = useState<string>("smash");
+  const { onKeyDown, register } = useTabKeys(games.map((g) => g.key), tab, setTab);
   return (
-    <div className="card spotlight p-4 sm:p-8">
-      <div className="mx-auto mb-6 flex w-fit gap-1 rounded-full border border-white/10 bg-ink-900/70 p-1" role="tablist">
-        {tabs.map(({ key, label, icon: Icon }) => (
-          <button key={key} role="tab" aria-selected={tab === key} onClick={() => setTab(key)}
-            className={clsx("inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition",
-              tab === key ? "bg-accent text-black shadow-[0_0_20px_-4px_rgba(198,244,50,.6)]" : "text-zinc-400 hover:text-white")}>
-            <Icon size={15} /> {label}
+    <div className="grid gap-5 lg:grid-cols-[19rem_1fr] lg:gap-8">
+      <div role="tablist" aria-label="Pilih game" onKeyDown={onKeyDown} className="grid grid-cols-2 gap-3 lg:grid-cols-1 lg:content-start lg:gap-5">
+        {games.map(({ key, label, desc, icon: Icon }) => (
+          <button key={key} ref={register(key)} type="button" role="tab" id={`game-${key}`} aria-controls="game-panel" aria-selected={tab === key} tabIndex={tab === key ? 0 : -1} onClick={() => setTab(key)}
+            className={clsx("cassette", tab === key && "is-in")}>
+            <Icon size={30} strokeWidth={1.75} aria-hidden />
+            <span className="mt-auto font-display text-xl font-bold leading-none tracking-tight sm:text-3xl">{label}</span>
+            <span className="mt-2 hidden text-sm opacity-80 sm:block">{desc}</span>
           </button>
         ))}
       </div>
-      <div key={tab} className="animate-pop">{tab === "smash" ? <BugSmasher /> : <DevRunner />}</div>
+      <div key={tab} role="tabpanel" id="game-panel" aria-labelledby={`game-${tab}`} className="grid animate-pop place-items-center rounded-[2rem] border border-white/10 bg-ink-800 p-4 sm:p-8">
+        {tab === "smash" ? <BugSmasher /> : <DevRunner />}
+      </div>
     </div>
   );
 }

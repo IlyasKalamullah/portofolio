@@ -1,12 +1,33 @@
 import Link from "next/link";
+import clsx from "clsx";
 import { notFound } from "next/navigation";
-import { Pencil, Plus, Trash2, Star, EyeOff, FileText } from "lucide-react";
+import { Check, FileText, ImageOff, Plus, Star, Trash2 } from "lucide-react";
 import { isPdf } from "@/lib/file";
 import { prisma } from "@/lib/prisma";
 import { getResource } from "@/lib/resources";
 import { deleteItem } from "@/app/admin/actions";
 import { PageHeader } from "@/components/admin/PageHeader";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
+import { FilterList, type Layout } from "@/components/admin/FilterList";
+import { btnIcon, btnPrimary, panel } from "@/components/admin/ui";
+import { SkillLogo } from "@/components/site/SkillLogo";
+import { skillIcon } from "@/components/site/skillIcons";
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Item = Record<string, any>;
+
+function Cover({ url, className }: { url: string | null; className: string }) {
+  return (
+    <span className={clsx("grid shrink-0 place-items-center overflow-hidden bg-ink-700 text-zinc-500", className)}>
+      {isPdf(url) ? <FileText size={28} aria-hidden /> : url ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img loading="lazy" decoding="async" src={url} alt="" className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]" />
+      ) : <ImageOff size={24} aria-hidden />}
+    </span>
+  );
+}
+
+const card = clsx(panel, "group relative h-full overflow-hidden transition hover:ring-2 hover:ring-accent");
 
 export default async function ResourceList({ params, searchParams }: { params: Promise<{ resource: string }>; searchParams: Promise<{ saved?: string }> }) {
   const { resource } = await params;
@@ -15,58 +36,69 @@ export default async function ResourceList({ params, searchParams }: { params: P
   if (!res) notFound();
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const items: Record<string, any>[] = await (prisma as any)[res.model].findMany({ orderBy: [{ order: "asc" }, { id: "desc" }] });
+  const items: Item[] = await (prisma as any)[res.model].findMany({ orderBy: [{ order: "asc" }, { id: "desc" }] });
+  const layout: Layout = res.model === "skill" ? "tiles" : res.model === "project" || res.model === "certificate" ? "gallery" : "list";
+  const groupField = res.model === "skill" ? "category" : res.badgeField;
 
   return (
     <>
-      <PageHeader title={res.label} desc={`${items.length} data`}>
-        <Link href={`/admin/${res.key}/new`} className="inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-black hover:bg-accent-soft">
-          <Plus size={16} /> Tambah {res.singular}
-        </Link>
+      <PageHeader title={res.label} desc={items.length ? `${items.length} data, diurutkan dari angka urutan terkecil.` : undefined}>
+        <Link href={`/admin/${res.key}/new`} className={btnPrimary}><Plus size={18} /> Tambah {res.singular.toLowerCase()}</Link>
       </PageHeader>
 
-      {saved && <p className="mb-4 rounded-lg border border-accent/30 bg-accent/10 px-3 py-2 text-sm text-accent">Data berhasil disimpan.</p>}
+      {saved && <p role="status" className="mb-6 flex items-center gap-2 text-accent"><Check size={18} aria-hidden /> Data berhasil disimpan.</p>}
 
       {items.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-white/10 p-12 text-center text-zinc-500">
-          Belum ada data. Klik <b>Tambah {res.singular}</b> untuk memulai.
-        </div>
+        <p className="text-zinc-400">Belum ada data. Pilih “Tambah {res.singular.toLowerCase()}” untuk mengisi yang pertama.</p>
       ) : (
-        <ul className="divide-y divide-white/5 overflow-hidden rounded-2xl border border-white/5 bg-ink-800">
-          {items.map((item) => (
-            <li key={item.id} className="flex items-center gap-4 px-4 py-3">
-              {res.imageField && (
-                <div className="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-lg bg-ink-700">
-                  {isPdf(item[res.imageField]) ? (
-                    <FileText size={20} className="text-zinc-400" />
-                  ) : item[res.imageField] ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img loading="lazy" decoding="async" src={item[res.imageField]} alt="" className="h-full w-full object-cover" />
-                  ) : null}
+        <FilterList layout={layout} label={res.label} items={items.map((item) => {
+          const title = item[res.titleField] as string;
+          const period = item.startDate ? [item.startDate, item.current ? "Sekarang" : item.endDate].filter(Boolean).join(" sampai ") : item.date ?? item.year;
+          const detail = [groupField === res.subtitleField ? null : res.subtitleField && item[res.subtitleField], item.field, period].filter(Boolean).join(", ");
+          const link = <Link href={`/admin/${res.key}/${item.id}`} className="line-clamp-2 min-w-0 break-words font-display text-lg font-bold leading-snug tracking-tight after:absolute after:inset-0">{title}</Link>;
+          const remove = <ConfirmButton action={deleteItem.bind(null, res.key, item.id)} confirmTitle={`Hapus ${title}?`} className={clsx(btnIcon, "relative z-10 -mr-2 -mt-1 hover:!text-red-500")} title={`Hapus ${title}`}><Trash2 size={17} /></ConfirmButton>;
+          return {
+            id: item.id,
+            group: groupField ? item[groupField] || "Lainnya" : undefined,
+            text: [title, detail, groupField && item[groupField]].filter(Boolean).join(" "),
+            row: layout === "tiles" ? (
+              <div className={clsx(card, "p-4")}>
+                <div className="flex items-start justify-between">
+                  <SkillLogo logo={{ ...skillIcon(item.name), name: item.name, iconUrl: item.iconUrl }} className="h-9 w-9" />
+                  {remove}
                 </div>
-              )}
-              <div className="min-w-0 flex-1">
-                <p className="flex items-center gap-2 truncate font-medium">
-                  {item[res.titleField]}
-                  {item.featured && <Star size={14} className="fill-accent text-accent" />}
-                  {item.published === false && <EyeOff size={14} className="text-zinc-500" />}
-                  {res.badgeField && item[res.badgeField] && (
-                    <span className="rounded-full border border-white/10 px-2 py-0.5 text-[10px] font-normal text-zinc-400">{item[res.badgeField]}</span>
-                  )}
-                </p>
-                {res.subtitleField && <p className="truncate text-sm text-zinc-500">{item[res.subtitleField]}</p>}
+                <div className="mt-6 flex items-baseline justify-between gap-2">
+                  {link}
+                  <span className="font-display text-lg font-bold tabular-nums text-accent">{item.level}%</span>
+                </div>
+                <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-accent" style={{ width: `${item.level}%` }} /></div>
               </div>
-              {res.model === "skill" && <span className="hidden text-sm text-zinc-400 sm:block">{item.level}%</span>}
-              <span className="hidden text-xs text-zinc-600 sm:block">#{item.order}</span>
-              <Link href={`/admin/${res.key}/${item.id}`} className="rounded-lg p-2 text-zinc-400 hover:bg-white/5 hover:text-white" title="Edit">
-                <Pencil size={16} />
-              </Link>
-              <ConfirmButton action={deleteItem.bind(null, res.key, item.id)} className="rounded-lg p-2 text-zinc-400 hover:bg-red-500/10 hover:text-red-400" title="Hapus">
-                <Trash2 size={16} />
-              </ConfirmButton>
-            </li>
-          ))}
-        </ul>
+            ) : layout === "gallery" ? (
+              <div className={clsx(card, "flex flex-col")}>
+                <Cover url={item[res.imageField!]} className="aspect-[16/10] w-full" />
+                {item.featured && <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-accent px-3 py-1 text-sm font-semibold text-black"><Star size={13} className="fill-current" aria-hidden /> Unggulan</span>}
+                <div className="flex flex-1 items-start gap-2 p-5">
+                  <div className="min-w-0 flex-1">
+                    {link}
+                    {detail && <p className="mt-1 line-clamp-2 text-sm text-zinc-500">{detail}</p>}
+                    {item.published === false && <p className="mt-2 text-sm text-accent">Tidak dipublikasikan</p>}
+                  </div>
+                  {remove}
+                </div>
+              </div>
+            ) : (
+              <div className={clsx(card, "flex items-center gap-4 p-4 sm:gap-6 sm:px-6")}>
+                <span className="w-14 shrink-0 font-display text-2xl font-bold tabular-nums tracking-tight text-accent sm:w-20 sm:text-4xl">{/\d{4}/.exec(item.startDate)?.[0] ?? ""}</span>
+                <div className="min-w-0 flex-1">
+                  {link}
+                  {detail && <p className="mt-0.5 line-clamp-2 text-sm text-zinc-500">{detail}</p>}
+                </div>
+                <span className="hidden text-sm tabular-nums text-zinc-500 md:block">Urutan {item.order}</span>
+                {remove}
+              </div>
+            ),
+          };
+        })} />
       )}
     </>
   );

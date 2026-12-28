@@ -4,10 +4,15 @@ import { useEffect, useRef, useState } from "react";
 import { ChevronDown, Download } from "lucide-react";
 import clsx from "clsx";
 
-const btn = "inline-flex items-center gap-2 rounded-full border border-white/15 px-6 py-3 text-sm font-semibold transition hover:border-white/40 hover:bg-white/5";
+const base = "inline-flex items-center gap-2 rounded-full border font-semibold transition hover:border-white/40";
+const sizes = {
+  normal: "border-white/15 px-6 py-3 text-sm hover:bg-white/5",
+  compact: "border-white/25 bg-black/30 px-4 py-2.5 text-xs hover:bg-black/50",
+};
 
-/** Tombol "Unduh CV". Jika ada CV Indonesia & Inggris, tampil menu pilihan bahasa. */
-export function CvButton({ id, en }: { id?: string | null; en?: string | null }) {
+/** Tombol "Unduh CV". Jika ada CV Indonesia & Inggris, tampil menu pilihan bahasa. `compact`: versi kecil di hero, menu membuka ke atas. */
+export function CvButton({ id, en, compact = false }: { id?: string | null; en?: string | null; compact?: boolean }) {
+  const btn = clsx(base, compact ? sizes.compact : sizes.normal);
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -42,7 +47,7 @@ export function CvButton({ id, en }: { id?: string | null; en?: string | null })
         <ChevronDown size={14} className={clsx("transition-transform", open && "rotate-180")} />
       </button>
       {open && (
-        <div role="menu" className="absolute left-0 top-full z-30 mt-2 w-64 origin-top-left animate-pop overflow-hidden rounded-2xl border border-white/10 bg-ink-800/95 p-1.5 shadow-2xl shadow-black/40 backdrop-blur-xl">
+        <div role="menu" className={clsx("absolute left-0 z-30 w-64 animate-pop overflow-hidden rounded-2xl border border-white/10 bg-ink-800/95 p-1.5 shadow-2xl shadow-black/40 backdrop-blur-xl", compact ? "bottom-full mb-2 origin-bottom-left" : "top-full mt-2 origin-top-left")}>
           {options.map((o) => (
             <a key={o.href} role="menuitem" href={o.href} target="_blank" rel="noreferrer" onClick={() => setOpen(false)}
               className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-zinc-300 transition hover:bg-white/5 hover:text-white">

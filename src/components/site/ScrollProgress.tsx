@@ -20,7 +20,7 @@ export function ScrollProgress() {
   }, []);
   return (
     <div className="pointer-events-none fixed inset-x-0 top-0 z-[70] h-[3px]" aria-hidden>
-      <div ref={bar} className="h-full origin-left scale-x-0 bg-gradient-to-r from-accent/60 via-accent to-lime-200 shadow-[0_0_12px_rgba(198,244,50,.6)]" />
+      <div ref={bar} className="h-full origin-left scale-x-0 bg-gradient-to-r from-accent/60 via-accent to-[#ffe2b5] shadow-[0_0_12px_rgb(var(--accent)/.6)]" />
     </div>
   );
 }

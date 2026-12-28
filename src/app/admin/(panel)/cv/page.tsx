@@ -13,8 +13,8 @@ export default async function CvPage() {
     prisma.certificate.findMany({ orderBy: [{ order: "asc" }, { createdAt: "desc" }], select: { id: true, title: true, issuer: true, type: true } }),
   ]);
   return (
-    <>
-      <PageHeader title="Buat CV (ATS)" desc="CV disusun otomatis dari data profil, pengalaman, pendidikan, skill, proyek, dan sertifikat." />
+    <div className="cv-wide">
+      <PageHeader title="Buat CV" desc="CV disusun otomatis dari data profil, pengalaman, pendidikan, skill, proyek, dan sertifikat." />
       <CvBuilder
         defaultTitle={primaryRole(profile.headline)}
         defaultSummary={profile.bio.replace(/\n\s*\n/g, " ").trim() || profile.tagline}
@@ -23,6 +23,6 @@ export default async function CvPage() {
         resumeUrl={profile.resumeUrl}
         resumeUrlEn={profile.resumeUrlEn}
       />
-    </>
+    </div>
   );
 }

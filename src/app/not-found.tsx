@@ -2,7 +2,7 @@ import Link from "next/link";
 
 export default function NotFound() {
   return (
-    <div className="grid min-h-screen place-items-center bg-ink px-5 text-center">
+    <div className="dusk grid min-h-screen place-items-center bg-ink px-5 text-center">
       <div>
         <p className="font-display text-8xl font-bold text-accent">404</p>
         <p className="mt-2 text-zinc-400">Halaman tidak ditemukan.</p>

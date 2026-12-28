@@ -38,7 +38,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
   });
 
   return (
-    <div className="grain">
+    <div className="grain dusk">
       <main className="mx-auto max-w-4xl px-5 pb-24 pt-10">
         <Link href="/#projects" className="inline-flex items-center gap-2 rounded-full border border-white/10 px-4 py-2 text-sm text-zinc-400 transition hover:border-white/30 hover:text-white">
           <ArrowLeft size={16} /> Kembali

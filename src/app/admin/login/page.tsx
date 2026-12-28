@@ -2,9 +2,8 @@ import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { getSession } from "@/lib/session";
 import { getProfile } from "@/lib/data";
-import { HeroGrid } from "@/components/site/HeroGrid";
-import { LoginCard } from "./LoginCard";
-import { ThemeToggle } from "@/components/ThemeToggle";
+import { SceneImage } from "@/components/site/SceneImage";
+import { LoginScene } from "./LoginScene";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Login Admin" };
@@ -16,17 +15,21 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   if (!fromLoginAction && (await getSession())) redirect("/admin");
   const { next } = await searchParams;
   const profile = await getProfile().catch(() => null);
-  const firstName = profile?.name.split(" ")[0] ?? "";
 
   return (
-    <div className="relative grid min-h-screen place-items-center overflow-hidden bg-ink px-4 text-white">
-      <HeroGrid />
-      <div className="pointer-events-none absolute -top-40 left-1/2 h-[420px] w-[420px] -translate-x-1/2 rounded-full bg-accent/20 blur-[130px]" />
-      <div className="pointer-events-none absolute -bottom-40 right-0 h-80 w-80 rounded-full bg-violet-600/20 blur-[120px]" />
-      <div className="absolute right-4 top-4 z-10">
-        <ThemeToggle className="bg-ink-800/60 backdrop-blur" />
-      </div>
-      <LoginCard next={next ?? ""} firstName={firstName} />
+    <div className="dusk">
+      <LoginScene
+        next={next ?? ""}
+        firstName={profile?.name.split(" ")[0] ?? ""}
+        back={<>
+          <div className="login-layer" style={{ "--k": .3 } as React.CSSProperties}><SceneImage name="sky" first /></div>
+          <div className="login-layer" style={{ "--k": .8 } as React.CSSProperties}><div className="hero-clouds hero-clouds-far" /><div className="hero-clouds hero-clouds-near" /></div>
+        </>}
+        front={<>
+          <div className="login-layer" style={{ "--k": 1.8 } as React.CSSProperties}><SceneImage name="hill" first /></div>
+          <div className="login-layer" style={{ "--k": 3.2 } as React.CSSProperties}><SceneImage name="front" /></div>
+        </>}
+      />
     </div>
   );
 }

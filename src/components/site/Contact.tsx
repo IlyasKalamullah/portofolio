@@ -1,35 +1,37 @@
 import { Mail, MapPin, Phone } from "lucide-react";
 import type { Profile } from "@prisma/client";
+import { MacWindow } from "./MacWindow";
 import { ContactForm } from "./ContactForm";
 import { Socials } from "./Socials";
+import { RiseWords } from "./SectionTitle";
+import { SceneImage } from "./SceneImage";
 
+/** Penutup: adegan hero muncul lagi, kali ini saat hari mulai gelap. */
 export function Contact({ profile }: { profile: Profile }) {
+  const phone = profile.phone?.replace(/\D/g, "");
+  const link = "inline-flex items-center gap-3 transition hover:text-accent";
   return (
-    <section id="contact" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-24">
-      <div className="card spotlight reveal relative overflow-hidden p-6 sm:p-12">
-        <div className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-accent/20 blur-[100px]" />
-        <div className="relative grid gap-12 lg:grid-cols-2">
-          <div>
-            <p className="section-label"><span className="h-px w-8 bg-accent" />Kontak</p>
-            <h2 className="mt-4 font-display text-4xl font-bold tracking-tight sm:text-6xl">
-              Mari bekerja <span className="text-accent">bersama.</span>
-            </h2>
-            <p className="mt-4 max-w-md text-zinc-400">Punya ide project, tawaran kerja, atau sekadar ingin menyapa? Kirim pesan dan saya akan membalas secepatnya.</p>
-            <ul className="mt-8 space-y-4 text-sm">
-              {profile.email && (
-                <li><a href={`mailto:${profile.email}`} className="flex items-center gap-3 text-zinc-300 hover:text-accent"><span className="grid h-10 w-10 place-items-center rounded-full bg-white/5"><Mail size={16} /></span>{profile.email}</a></li>
-              )}
-              {profile.phone && (
-                <li><a href={`https://wa.me/${profile.phone.replace(/\D/g, "")}`} target="_blank" rel="noreferrer" className="flex items-center gap-3 text-zinc-300 hover:text-accent"><span className="grid h-10 w-10 place-items-center rounded-full bg-white/5"><Phone size={16} /></span>+{profile.phone.replace(/\D/g, "")}</a></li>
-              )}
-              {profile.location && (
-                <li className="flex items-center gap-3 text-zinc-300"><span className="grid h-10 w-10 place-items-center rounded-full bg-white/5"><MapPin size={16} /></span>{profile.location}</li>
-              )}
-            </ul>
-            <div className="mt-8"><Socials profile={profile} /></div>
-          </div>
-          <ContactForm />
+    <section id="contact" className="contact-scene always-dark">
+      <div className="contact-backdrop" aria-hidden>
+        <div className="hero-stage">
+          <SceneImage name="sky" lazy />
+          <div className="hero-clouds hero-clouds-near" />
+          <SceneImage name="hill" lazy />
         </div>
+        <div className="contact-shade" />
+      </div>
+      <div className="relative mx-auto max-w-6xl px-5 pb-20 pt-28 sm:pt-36">
+        <div className="reveal reveal-title">
+          <h2 className="font-display text-[3.4rem] font-bold leading-[.92] tracking-[-.05em] text-zinc-100 sm:text-8xl lg:text-9xl"><RiseWords text="Mari bekerja bersama." accent="bersama." /></h2>
+          <p className="mt-6 max-w-md text-zinc-200 sm:text-lg">Punya ide project, tawaran kerja, atau sekadar ingin menyapa? Kirim pesan dan saya akan membalas secepatnya.</p>
+        </div>
+        <div className="reveal mt-12 max-w-xl"><MacWindow title="Pesan baru" className="mac-glass"><ContactForm /></MacWindow></div>
+        <div className="reveal mt-10 flex flex-wrap items-center gap-x-8 gap-y-4 text-sm text-zinc-200">
+          {profile.email && <a href={`mailto:${profile.email}`} className={link}><Mail size={16} />{profile.email}</a>}
+          {phone && <a href={`https://wa.me/${phone}`} target="_blank" rel="noreferrer" className={link}><Phone size={16} />+{phone}</a>}
+          {profile.location && <span className="inline-flex items-center gap-3"><MapPin size={16} />{profile.location}</span>}
+        </div>
+        <div className="reveal mt-8"><Socials profile={profile} compact /></div>
       </div>
     </section>
   );

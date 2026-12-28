@@ -1,11 +1,12 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Star } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Star } from "lucide-react";
 import clsx from "clsx";
 import { GithubIcon } from "./Icons";
-import { Carousel } from "./Carousel";
+import { FilterPills } from "./FilterPills";
+import { SkillLogo, type SkillLogoData } from "./SkillLogo";
 
 export type ProjectCard = {
   id: number;
@@ -15,6 +16,7 @@ export type ProjectCard = {
   imageUrl: string | null;
   category: string | null;
   tags: string[];
+  logos: SkillLogoData[];
   liveUrl: string | null;
   repoUrl: string | null;
   year: string | null;
@@ -22,69 +24,124 @@ export type ProjectCard = {
   role?: string | null;
 };
 
-export function ProjectsGrid({ projects }: { projects: ProjectCard[] }) {
+export function ProjectsCarousel({ projects }: { projects: ProjectCard[] }) {
   const categories = useMemo(() => ["Semua", ...Array.from(new Set(projects.map((p) => p.category).filter(Boolean) as string[]))], [projects]);
-  const [active, setActive] = useState("Semua");
-  const list = active === "Semua" ? projects : projects.filter((p) => p.category === active);
+  const [category, setCategory] = useState("Semua");
+  const [index, setIndex] = useState(0);
+  const track = useRef<HTMLUListElement>(null);
+  const nav = useRef<HTMLDivElement>(null);
+  const list = category === "Semua" ? projects : projects.filter((p) => p.category === category);
 
-  if (projects.length === 0) return <p className="text-zinc-500">Belum ada proyek. Tambahkan dari admin dashboard.</p>;
+  // --s tiap slide: 0 saat tepat di tengah, 1 / -1 saat satu layar di kanan / kiri (memutar perangkat dan memudarkan teks)
+  const draw = useCallback(() => {
+    const el = track.current;
+    if (!el || !el.clientWidth) return;
+    const pos = el.scrollLeft / el.clientWidth;
+    Array.from(el.children).forEach((c, i) => (c as HTMLElement).style.setProperty("--s", Math.max(-1, Math.min(1, i - pos)).toFixed(3)));
+    setIndex(Math.round(pos));
+  }, []);
 
+  useEffect(() => {
+    draw();
+    window.addEventListener("resize", draw);
+    return () => window.removeEventListener("resize", draw);
+  }, [draw, category]);
+
+  // nama proyek yang aktif selalu terlihat di deretan bawah
+  useEffect(() => {
+    const row = nav.current;
+    const b = row?.children[index] as HTMLElement | undefined;
+    if (row && b) row.scrollTo({ left: b.offsetLeft - (row.clientWidth - b.offsetWidth) / 2 });
+  }, [index, category]);
+
+  const go = (i: number) => { const el = track.current; el?.scrollTo({ left: i * el.clientWidth }); };
+  const pick = (c: string) => { setCategory(c); track.current?.scrollTo({ left: 0, behavior: "instant" }); };
+
+  if (projects.length === 0) return <p className="mx-auto max-w-6xl px-5 text-zinc-500">Belum ada proyek. Tambahkan dari admin dashboard.</p>;
+
+  const arrow = "grid h-12 w-12 place-items-center rounded-full border border-white/15 text-zinc-100 transition hover:border-accent hover:bg-accent hover:text-black disabled:pointer-events-none disabled:opacity-30";
   return (
     <>
-      {categories.length > 2 && (
-        <div className="reveal mb-8 flex flex-wrap gap-2">
-          {categories.map((c) => (
-            <button key={c} onClick={() => setActive(c)}
-              className={clsx("rounded-full border px-4 py-1.5 text-sm transition",
-                active === c ? "border-accent bg-accent text-black" : "border-white/10 text-zinc-400 hover:border-white/30 hover:text-white")}>
-              {c}
-            </button>
-          ))}
+      <div className="reveal mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5">
+        {categories.length > 2 ? <FilterPills items={categories.map((c) => ({ key: c, label: c }))} active={category} onSelect={pick} /> : <span />}
+        <div className={clsx("hidden gap-2 sm:flex", list.length < 2 && "invisible")}>
+          <button type="button" onClick={() => go(index - 1)} disabled={index <= 0} aria-label="Proyek sebelumnya" className={arrow}><ArrowLeft size={20} /></button>
+          <button type="button" onClick={() => go(index + 1)} disabled={index >= list.length - 1} aria-label="Proyek berikutnya" className={arrow}><ArrowRight size={20} /></button>
+        </div>
+      </div>
+      <div className="reveal">
+        <ul ref={track} onScroll={draw} aria-label="Daftar proyek, geser ke samping" className="stage no-scrollbar">
+          {list.map((p, i) => <li key={p.id} className="stage-slide group" inert={i !== index}><Slide p={p} /></li>)}
+        </ul>
+      </div>
+      {list.length > 1 && (
+        <div className="mx-auto max-w-6xl px-5">
+          <div ref={nav} className="stage-nav no-scrollbar">
+            {list.map((p, i) => <button key={p.id} type="button" onClick={() => go(i)} aria-current={i === index ? "true" : undefined}>{p.title}</button>)}
+          </div>
         </div>
       )}
-      <Carousel key={active} label="Proyek" slideClassName="w-[86%] sm:w-[calc(50%-10px)] lg:w-[calc(33.333%-14px)]">
-        {list.map((p) => (
-          <article key={p.id} className="card card-hover spotlight group flex w-full flex-col overflow-hidden">
-            <Link href={`/projects/${p.slug}`} className="relative block aspect-video overflow-hidden bg-ink-700">
-              {p.imageUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img loading="lazy" decoding="async" src={p.imageUrl} alt={p.title} className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
-              ) : (
-                <div className="grid h-full place-items-center bg-gradient-to-br from-ink-700 to-ink-900 px-4 text-center font-display text-3xl font-bold text-white/10">{p.title}</div>
-              )}
-              {p.featured && (
-                <span className="absolute left-4 top-4 inline-flex items-center gap-1 rounded-full bg-black/70 px-3 py-1 text-xs font-medium text-[#c6f432] backdrop-blur">
-                  <Star size={12} className="fill-accent" /> Unggulan
-                </span>
-              )}
-            </Link>
-            <div className="flex flex-1 flex-col p-6">
-              <div className="mb-2 flex items-center gap-2 font-mono text-xs text-zinc-500">
-                {p.category && <span>{p.category}</span>}
-                {p.category && p.year && <span>•</span>}
-                {p.year && <span>{p.year}</span>}
-              </div>
-              <Link href={`/projects/${p.slug}`} className="group/t flex items-start justify-between gap-4">
-                <h3 className="font-display text-xl font-semibold sm:text-2xl">{p.title}</h3>
-                <ArrowUpRight className="mt-1 shrink-0 text-zinc-500 transition group-hover/t:rotate-45 group-hover/t:text-accent" />
-              </Link>
-              {p.role && <p className="mt-1.5 text-xs font-medium text-accent">Peran: {p.role}</p>}
-              {p.summary && <p className="mt-3 line-clamp-3 flex-1 text-sm leading-relaxed text-zinc-400">{p.summary}</p>}
-              {p.tags.length > 0 && (
-                <div className="mt-5 flex flex-wrap gap-1.5">
-                  {p.tags.map((t) => <span key={t} className="rounded-full bg-white/5 px-2.5 py-1 font-mono text-[11px] text-zinc-300">{t}</span>)}
-                </div>
-              )}
-              {(p.liveUrl || p.repoUrl) && (
-                <div className="mt-5 flex gap-4 border-t border-white/5 pt-4 text-sm">
-                  {p.liveUrl && <a href={p.liveUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-accent hover:underline">Live demo <ArrowUpRight size={14} /></a>}
-                  {p.repoUrl && <a href={p.repoUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-zinc-400 hover:text-white"><GithubIcon size={14} /> Source</a>}
-                </div>
-              )}
-            </div>
-          </article>
-        ))}
-      </Carousel>
     </>
+  );
+}
+
+function Slide({ p }: { p: ProjectCard }) {
+  const href = `/projects/${p.slug}`;
+  return (
+    <article className="mx-auto grid max-w-6xl items-center gap-x-14 gap-y-6 px-5 lg:grid-cols-[5fr_6fr]">
+      <Link href={href} tabIndex={-1} aria-hidden className="lg:order-2"><Device p={p} /></Link>
+      <div className="stage-text">
+        <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-zinc-500">
+          {[p.category, p.year].filter(Boolean).join(" · ")}
+          {p.featured && <span className="inline-flex items-center gap-1.5 text-accent"><Star size={14} className="fill-current" /> Unggulan</span>}
+        </p>
+        <h3 className="mt-3 text-balance font-display text-4xl font-bold leading-[1.02] tracking-[-.035em] text-zinc-100 sm:text-6xl">{p.title.replace(/ ([-–]) /g, "\u00a0$1 ")}</h3>
+        {p.summary && <p className="mt-5 max-w-lg leading-relaxed text-zinc-400 sm:text-lg">{p.summary}</p>}
+        {p.role && <p className="mt-3 text-sm text-accent">Peran: {p.role}</p>}
+        <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-zinc-300">
+          {p.logos.map((l) => <li key={l.name} className="inline-flex items-center gap-2"><SkillLogo logo={l} className="h-4 w-4 text-zinc-500" /> {l.name}</li>)}
+        </ul>
+        <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm">
+          <Link href={href} className="inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 font-semibold text-black transition hover:bg-accent-soft">Lihat proyek <ArrowUpRight size={17} /></Link>
+          {p.liveUrl && <a href={p.liveUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-accent hover:underline">Live demo <ArrowUpRight size={14} /></a>}
+          {p.repoUrl && <a href={p.repoUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-zinc-400 hover:text-white"><GithubIcon size={14} /> Source</a>}
+        </div>
+      </div>
+    </article>
+  );
+}
+
+/** Perangkat 3D sesuai jenis proyek: HP untuk aplikasi mobile, kanvas desain untuk UI/UX, laptop untuk lainnya. */
+function Device({ p }: { p: ProjectCard }) {
+  const kind = /mobile|android|ios/i.test(p.category ?? "") ? "phone" : /ui|ux|desain|design/i.test(p.category ?? "") ? "canvas" : "laptop";
+  return (
+    <div className="device-area" style={{ "--brand": p.logos[0]?.color ?? "#f4a44e" } as React.CSSProperties}>
+      <div className={`device device-${kind}`}>
+        <div className="device-screen">
+          {p.imageUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img loading="lazy" decoding="async" src={p.imageUrl} alt="" className="absolute inset-0 h-full w-full object-cover object-top" />
+          ) : (
+            <Cover logos={p.logos} title={p.title} />
+          )}
+        </div>
+        {kind === "laptop" && <div className="device-base" />}
+        {kind === "canvas" && <><i /><i /><i /><i /></>}
+      </div>
+    </div>
+  );
+}
+
+/** Sampul pengganti saat proyek belum punya gambar: kartu logo teknologi yang mengipas saat disorot. */
+function Cover({ logos, title }: { logos: SkillLogoData[]; title: string }) {
+  const shown = logos.slice(0, 3);
+  return (
+    <div className="cover" style={{ "--brand": shown[0]?.color ?? "#f4a44e" } as React.CSSProperties} aria-hidden>
+      {shown.length ? shown.map((l, i) => (
+        <span key={l.name} className="cover-tile" style={{ "--brand": l.color, "--o": i - (shown.length - 1) / 2 } as React.CSSProperties}>
+          <SkillLogo logo={l} className="skill-logo h-12 w-12" />
+        </span>
+      )) : <span className="px-6 text-center font-display text-3xl font-bold text-zinc-600">{title}</span>}
+    </div>
   );
 }

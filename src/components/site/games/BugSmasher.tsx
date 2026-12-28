@@ -129,7 +129,7 @@ export function BugSmasher() {
                   "relative aspect-square overflow-hidden rounded-xl border transition-colors",
                   m?.hit && m.kind === "feature" ? "border-red-500/60 bg-red-500/15" : m?.hit ? "border-accent/60 bg-accent/15" : "border-white/[0.06] bg-white/[0.02]",
                 )}
-                style={{ backgroundImage: "radial-gradient(circle at 50% 120%, rgba(198,244,50,.06), transparent 60%)" }}
+                style={{ backgroundImage: "radial-gradient(circle at 50% 120%, rgb(var(--accent)/.06), transparent 60%)" }}
               >
                 {m && (
                   <span key={m.id} className={clsx("absolute inset-0 grid place-items-center", m.hit ? "animate-splat" : "animate-mole-up")}>
@@ -203,7 +203,7 @@ export function Overlay({ children }: { children: React.ReactNode }) {
 export function StartButton({ onClick, children }: { onClick: () => void; children: React.ReactNode }) {
   return (
     <button type="button" onClick={onClick}
-      className="mt-5 inline-flex items-center gap-2 rounded-full bg-accent px-6 py-2.5 text-sm font-semibold text-black transition hover:bg-accent-soft hover:shadow-[0_0_30px_-4px_rgba(198,244,50,.6)]">
+      className="mt-5 inline-flex items-center gap-2 rounded-full bg-accent px-6 py-2.5 text-sm font-semibold text-black transition hover:bg-accent-soft hover:shadow-[0_0_30px_-4px_rgb(var(--accent)/.6)]">
       {children}
     </button>
   );

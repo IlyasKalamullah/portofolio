@@ -146,7 +146,7 @@ function ItemView({ it, si, ii, count, update, focusPath, setFocusPath }: {
   const set = (fn: (x: CvItem) => void) => update((d) => fn(d.sections[si].items![ii]));
   const ed = { focusPath, setFocusPath };
   return (
-    <div className="cv-item group/i relative rounded-sm outline-1 outline-offset-4 outline-[#c6f43200] hover:outline hover:outline-[#9bd40f66]" style={{ marginBottom: 8 * PT }}>
+    <div className="cv-item group/i relative rounded-sm outline-1 outline-offset-4 outline-[transparent] hover:outline hover:outline-[rgb(var(--accent)/.7)]" style={{ marginBottom: 8 * PT }}>
       <Toolbar className="group-hover/i:opacity-100" style={{ top: 0, right: -54 }}
         onUp={ii > 0 ? () => update((d) => swap(d.sections[si].items!, ii, ii - 1)) : undefined}
         onDown={ii < count - 1 ? () => update((d) => swap(d.sections[si].items!, ii, ii + 1)) : undefined}
