@@ -47,6 +47,7 @@ export function CvBuilder({
   const optKey = JSON.stringify(options);
 
   // ===== Kanvas editor =====
+  const [pane, setPane] = useState<"options" | "paper">("options"); // di layar kecil: satu bagian sekaligus
   const [view, setView] = useState<"edit" | "pdf">("edit");
   const [base, setBase] = useState<CvData | null>(null);          // CV hasil susun otomatis dari data
   const [draft, setDraft] = useState<CvData | null>(null);        // CV hasil edit manual (disimpan per bahasa)
@@ -177,9 +178,16 @@ export function CvBuilder({
   const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 
   return (
+    <>
+    <div className="mb-6 grid grid-cols-2 gap-1 rounded-full bg-white/10 p-1 xl:hidden">
+      {([["options", "Isi CV"], ["paper", "Lihat dan unduh"]] as const).map(([k, label]) => (
+        <button key={k} type="button" aria-pressed={pane === k} onClick={() => setPane(k)}
+          className={clsx("min-h-11 rounded-full px-3 text-sm transition", pane === k ? "bg-accent font-semibold text-black" : "text-zinc-300 hover:text-white")}>{label}</button>
+      ))}
+    </div>
     <div className="grid grid-cols-[minmax(0,1fr)] gap-10 xl:grid-cols-[22rem_minmax(0,1fr)]">
       {/* ===== Opsi ===== */}
-      <div className="divide-y divide-white/10 border-t border-white/10">
+      <div className={clsx("divide-y divide-white/10 border-t border-white/10 xl:block", pane !== "options" && "hidden")}>
         {draft && (
           <div className="py-6 text-sm text-zinc-300">
             <p className="font-semibold text-accent">Mode edit manual aktif ({lang === "en" ? "English" : "Indonesia"})</p>
@@ -246,7 +254,7 @@ export function CvBuilder({
       </div>
 
       {/* ===== Pratinjau & aksi ===== */}
-      <div className="space-y-4 xl:sticky xl:top-6 xl:self-start">
+      <div className={clsx("space-y-4 xl:block", pane !== "paper" && "hidden", "xl:sticky xl:top-6 xl:self-start")}>
         <div className="flex flex-wrap gap-2">
           <ActionButton primary onClick={() => download("pdf")} busy={busy === "pdf"} icon={<Download size={16} />}>Unduh PDF</ActionButton>
           <ActionButton onClick={() => download("docx")} busy={busy === "docx"} icon={<FileText size={16} />}>Unduh Word</ActionButton>
@@ -289,9 +297,9 @@ export function CvBuilder({
         </div>
 
         {view === "edit" && (
-          <div className="relative rounded-2xl bg-ink-700 p-3 sm:p-6">
+          <div className="relative rounded-2xl bg-ink-700 p-3 max-sm:-mx-4 max-sm:rounded-none sm:p-6">
             <p className="mb-4 max-w-2xl text-sm text-zinc-400">
-              Klik teks untuk mengubahnya. <b>Enter</b> menambah poin atau baris, <b>Backspace</b> di baris kosong menghapusnya, dan baris kosong menjadi spasi di CV. Arahkan kursor ke satu bagian untuk memindah atau menghapusnya.
+              Klik teks untuk mengubahnya. <b>Enter</b> menambah poin atau baris, <b>Backspace</b> di baris kosong menghapusnya, dan baris kosong menjadi spasi di CV. Pakai tombol panah dan tempat sampah untuk memindah atau menghapus bagian.
             </p>
             {effective ? (
               <CvCanvas data={effective} onChange={onCanvasChange} />
@@ -335,6 +343,7 @@ export function CvBuilder({
         </div>
       </div>
     </div>
+    </>
   );
 }
 
@@ -451,7 +460,7 @@ function TranslationPanel({ optKey, options, rev, onSaved }: { optKey: string; o
                 value={value}
                 onChange={(e) => setEdits({ ...edits, [it.source]: e.target.value })}
                 rows={Math.min(5, Math.max(1, Math.ceil(value.length / 48)))}
-                className="w-full resize-y rounded-md border border-white/10 bg-ink-800 px-2.5 py-1.5 text-sm outline-none focus:border-accent/60"
+                className="w-full resize-y rounded-md border border-white/10 bg-ink-800 px-2.5 py-1.5 text-base outline-none sm:text-sm focus:border-accent/60"
               />
               {!it.auto && (
                 <button type="button" onClick={() => reset(it.source)} className="mt-1 inline-flex items-center gap-1 text-[11px] text-zinc-500 hover:text-white">

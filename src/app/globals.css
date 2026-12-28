@@ -112,6 +112,8 @@ body { @apply bg-ink text-zinc-100 antialiased; }
 @keyframes hero-drift { to { transform: translate3d(calc(var(--tile) * -1), 0, 0); } }
 .hero-stage[data-paused] .hero-clouds { animation-play-state: paused; }
 /* penggelap lembut agar judul dan teks selalu terbaca */
+/* HP pendek: beri ruang agar nama tidak menimpa keterangan */
+@media (max-width: 640px) and (max-aspect-ratio: 7/10) and (max-height: 639px) { .hero-scene { min-height: 640px; } }
 .hero-shade-title { position: absolute; inset: 0; background: linear-gradient(75deg, rgba(32,18,20,.62) 0%, rgba(32,18,20,.34) 34%, transparent 62%); }
 .hero-shade-text { position: absolute; inset: 0; background: linear-gradient(to top, rgb(var(--ink-900)) 0%, rgb(var(--ink-900) / .9) 5%, rgb(var(--ink-900) / .62) 16%, transparent 33%); }
 /* judul: alasnya tepat di atas garis bukit */
@@ -195,6 +197,7 @@ body { @apply bg-ink text-zinc-100 antialiased; }
 .login-scene[data-open] .login-layer { filter: brightness(1.12); }
 .login-layer { position: absolute; inset: 0; transform: translate3d(calc(var(--mx, 0) * var(--k) * -14px), calc(var(--my, 0) * var(--k) * -7px), 0) scale(1.04); transition: transform .5s cubic-bezier(.2,.8,.2,1), filter 1.2s ease; }
 .login-clock { position: absolute; inset: 0 0 auto; height: 62%; display: grid; place-items: end center; font: 700 min(37cqw, 62cqh)/.8 theme('fontFamily.display'); letter-spacing: -.065em; color: #ffe9c9; font-variant-numeric: tabular-nums; }
+@media (max-aspect-ratio: 1/1) { .login-clock { height: 47%; } }
 @media (max-width: 640px) and (max-aspect-ratio: 7/10) { .login-clock { height: 37%; } }
 @media (max-height: 500px) { .login-clock { height: 50%; font-size: 40cqh; } }
 .login-clock i { font-style: normal; }
@@ -253,6 +256,7 @@ html.light .mac-window { box-shadow: 0 50px 90px -45px rgba(70,38,12,.45); }
 .mac-body { display: grid; }
 .mac-side { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: .2rem; padding: .5rem; border-bottom: 1px solid rgb(var(--fg) / .09); }
 .mac-item { display: flex; flex-direction: column; align-items: center; gap: .35rem; padding: .6rem .2rem; border-radius: .6rem; font-size: .75rem; white-space: nowrap; color: rgb(var(--zinc-400)); transition: background-color .2s, color .2s; }
+@media (max-width: 399px) { .mac-side { grid-auto-columns: auto; } }
 .mac-item:hover { color: rgb(var(--zinc-100)); }
 .mac-item.is-active { background: rgb(var(--fg) / .09); color: rgb(var(--zinc-100)); font-weight: 500; }
 .mac-item:focus-visible { outline: 2px solid rgb(var(--accent)); outline-offset: -2px; }
@@ -356,6 +360,7 @@ html.light .mac-window { box-shadow: 0 50px 90px -45px rgba(70,38,12,.45); }
 .kb-key { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .55rem; width: 100%; aspect-ratio: 1; border-radius: .7rem; color: color-mix(in srgb, var(--brand) 82%, #fff);
   background: linear-gradient(160deg, #3b3b42, #29292e); box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 .4rem 0 #121215, 0 .55rem .6rem rgba(0,0,0,.5); transition: translate .12s, box-shadow .12s, background .25s, opacity .25s; }
 .kb-logo { width: 42%; height: 42%; }
+@media (max-width: 639px) { .kb { grid-template-columns: repeat(4, 1fr); gap: .6rem; } }
 .kb-name { display: none; max-width: 92%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .75rem; color: rgb(var(--zinc-300)); }
 .kb-key.is-down { translate: 0 .28rem; background: linear-gradient(160deg, color-mix(in srgb, var(--brand) 48%, #2b2b30), color-mix(in srgb, var(--brand) 26%, #1f1f23)); color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 .12rem 0 #121215, 0 0 2.2rem color-mix(in srgb, var(--brand) 60%, transparent); }
 .kb-key.is-down .kb-name { color: #fff; }
@@ -447,3 +452,14 @@ a.paper:focus-visible { outline: 2px solid rgb(var(--accent)); outline-offset: 4
 .cv-paper .cv-item:hover .cv-opt:empty { display: inline-block; }
 .cv-paper .cv-item:hover .cv-opt.cv-block:empty { display: block; }
 @media (hover: none) { .cv-paper .cv-tool { opacity: 1 !important; } }
+/* layar sempit: teks mengalir selebar layar, tombol ikut di dalam alur dan cukup besar untuk jari */
+.cv-paper[data-narrow] .cv-tool { opacity: 1 !important; }
+.cv-paper[data-narrow] button.cv-tool { min-width: 2.25rem; min-height: 2.25rem; justify-content: center; font-size: .8rem; flex: none; }
+.cv-paper[data-narrow] .cv-bar { position: static; flex-direction: row; justify-content: flex-end; gap: .35rem; margin-bottom: .25rem; }
+.cv-paper[data-narrow] .cv-x, .cv-paper[data-narrow] .cv-add { position: static; }
+.cv-paper[data-narrow] .cv-x { margin-left: .4rem; }
+.cv-paper[data-narrow] .cv-add { margin-top: .4rem; padding-inline: .7rem; }
+.cv-paper[data-narrow] .cv-cx { display: none; } /* kosongkan teksnya untuk menghapus kontak */
+.cv-paper[data-narrow] .cv-line { display: flex; }
+.cv-paper[data-narrow] .cv-line > .cv-edit { flex: 1; min-width: 0; }
+.cv-paper[data-narrow] .cv-edit { overflow-wrap: anywhere; }

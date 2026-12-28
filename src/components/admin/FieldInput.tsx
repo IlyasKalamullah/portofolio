@@ -90,7 +90,7 @@ function ImageField({ id, name, initial, onTouch }: { id: string; name: string; 
               // eslint-disable-next-line @next/next/no-img-element
               <img loading="lazy" decoding="async" src={url} alt="" className="h-full w-full object-cover" />
             )}
-            <button type="button" onClick={() => { setUrl(""); onTouch?.(); }} className="absolute right-2 top-2 grid h-8 w-8 place-items-center rounded-full bg-black/75 text-[#fff] hover:bg-black" aria-label="Hapus gambar">
+            <button type="button" onClick={() => { setUrl(""); onTouch?.(); }} className="absolute right-2 top-2 grid h-10 w-10 place-items-center rounded-full bg-black/75 text-[#fff] hover:bg-black" aria-label="Hapus gambar">
               <X size={16} />
             </button>
           </>

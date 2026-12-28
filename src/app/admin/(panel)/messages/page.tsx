@@ -22,7 +22,7 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
       {!m ? (
         <p className="text-zinc-400">Belum ada pesan. Pesan dari formulir kontak di website akan muncul di sini.</p>
       ) : (
-        <div className="gap-8 lg:grid lg:grid-cols-[21rem_minmax(0,1fr)]">
+        <div className="gap-4 lg:grid lg:grid-cols-[17rem_minmax(0,1fr)] xl:grid-cols-[21rem_minmax(0,1fr)] xl:gap-8">
           <ul className={clsx("lg:max-h-[70vh] lg:overflow-y-auto", picked && "hidden lg:block")}>
             {messages.map((x) => (
               <li key={x.id}>
@@ -41,7 +41,7 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
             ))}
           </ul>
           <article className={clsx(panel, "self-start p-5 sm:p-8", !picked && "hidden lg:block")}>
-            <Link href="/admin/messages" className="mb-5 inline-flex items-center gap-2 text-sm text-zinc-500 lg:hidden"><ArrowLeft size={16} /> Semua pesan</Link>
+            <Link href="/admin/messages" className="mb-3 inline-flex min-h-10 items-center gap-2 text-sm text-zinc-500 lg:hidden"><ArrowLeft size={16} /> Semua pesan</Link>
             <h2 className="break-words font-display text-3xl font-bold tracking-[-.035em] sm:text-4xl">{m.subject || "Tanpa subjek"}</h2>
             <p className="mt-2 break-words text-zinc-400">{m.name}, <a href={`mailto:${m.email}`} className="text-accent hover:underline">{m.email}</a></p>
             <time className="text-sm text-zinc-500">{m.createdAt.toLocaleString("id-ID", { dateStyle: "long", timeStyle: "short", timeZone: "Asia/Jakarta" })}</time>

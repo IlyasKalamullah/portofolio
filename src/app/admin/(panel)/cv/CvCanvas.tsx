@@ -21,13 +21,19 @@ export function CvCanvas({ data, onChange }: { data: CvData; onChange: (d: CvDat
   const wrap = useRef<HTMLDivElement>(null);
   const page = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
+  // lebar kertas di layar sempit; null = kertas A4 utuh yang diperkecil
+  const [narrow, setNarrow] = useState<number | null>(null);
   const [height, setHeight] = useState(PAGE_H);
   const [focusPath, setFocusPath] = useState<Path | null>(null);
 
   // skala kertas mengikuti lebar area
   useLayoutEffect(() => {
     const ro = new ResizeObserver(() => {
-      if (wrap.current) setScale(Math.min(1, wrap.current.clientWidth / PAGE_W));
+      const w = wrap.current?.clientWidth ?? 0;
+      if (!w) return; // sedang disembunyikan
+      const small = w < 640 || (w < PAGE_W && window.matchMedia("(hover: none)").matches);
+      setNarrow(small ? w : null);
+      setScale(small ? 1 : Math.min(1, w / PAGE_W));
       if (page.current) setHeight(Math.max(PAGE_H, page.current.offsetHeight));
     });
     if (wrap.current) ro.observe(wrap.current);
@@ -47,15 +53,16 @@ export function CvCanvas({ data, onChange }: { data: CvData; onChange: (d: CvDat
       <div style={{ height: height * scale }} className="relative">
         <div
           ref={page}
+          data-narrow={narrow ? "" : undefined}
           className="cv-paper absolute left-0 top-0 origin-top-left bg-[#fff] text-[#111] shadow-2xl shadow-black/30"
           style={{
-            width: PAGE_W, minHeight: PAGE_H, transform: `scale(${scale})`,
-            padding: `${40 * PT}px ${48 * PT}px`, fontFamily: "Helvetica, Arial, sans-serif",
+            width: narrow ?? PAGE_W, minHeight: PAGE_H, transform: `scale(${scale})`,
+            padding: narrow ? "28px 20px" : `${40 * PT}px ${48 * PT}px`, fontFamily: "Helvetica, Arial, sans-serif",
             fontSize: 10 * PT, lineHeight: 1.4,
           }}
         >
           {/* garis perkiraan batas halaman */}
-          {Array.from({ length: pages - 1 }, (_, i) => (
+          {!narrow && Array.from({ length: pages - 1 }, (_, i) => (
             <div key={i} className="pointer-events-none absolute inset-x-0 border-t-2 border-dashed border-[#c9c9c9]" style={{ top: PAGE_H * (i + 1) }}>
               <span className="absolute right-2 -top-5 rounded bg-[#eee] px-1.5 text-[11px] text-[#777]">± halaman {i + 2}</span>
             </div>
@@ -75,7 +82,7 @@ export function CvCanvas({ data, onChange }: { data: CvData; onChange: (d: CvDat
                 <Editable path={`c${i}`} focusPath={focusPath} setFocusPath={setFocusPath} value={c} placeholder="kontak"
                   onCommit={(v) => update((d) => { if (v) d.contacts[i] = v; else d.contacts.splice(i, 1); })}
                   onEmptyBlur={() => update((d) => { if (!d.contacts[i]) d.contacts.splice(i, 1); })} />
-                <MiniBtn title="Hapus kontak" className="ml-0.5 opacity-0 group-hover/ci:opacity-100" onClick={() => update((d) => { d.contacts.splice(i, 1); })}><X size={10} /></MiniBtn>
+                <MiniBtn title="Hapus kontak" className="cv-cx ml-0.5 opacity-0 group-hover/ci:opacity-100" onClick={() => update((d) => { d.contacts.splice(i, 1); })}><X size={10} /></MiniBtn>
                 {i < data.contacts.length - 1 && <span className="whitespace-pre">{"  |  "}</span>}
               </span>
             ))}
@@ -108,13 +115,13 @@ export function CvCanvas({ data, onChange }: { data: CvData; onChange: (d: CvDat
               {kind === "lines" && (
                 <div className="group/l relative">
                   {(sec.lines ?? []).map((l, li) => (
-                    <div key={li} className="group/li relative" style={{ marginBottom: 2 * PT }}>
+                    <div key={li} className="cv-line group/li relative" style={{ marginBottom: 2 * PT }}>
                       <Editable path={`s${si}.l${li}`} focusPath={focusPath} setFocusPath={setFocusPath} value={l} placeholder="Baris kosong (jadi spasi di CV)"
                         onCommit={(v) => update((d) => { d.sections[si].lines![li] = v; })}
                         onEnter={(v) => { update((d) => { d.sections[si].lines![li] = v; d.sections[si].lines!.splice(li + 1, 0, ""); }); setFocusPath(`s${si}.l${li + 1}`); }}
                         onBackspaceEmpty={() => { update((d) => { d.sections[si].lines!.splice(li, 1); }); setFocusPath(li > 0 ? `s${si}.l${li - 1}` : null); }}
                         style={{ display: "block" }} />
-                      <MiniBtn title="Hapus baris" className="absolute -right-6 top-0.5 opacity-0 group-hover/li:opacity-100" onClick={() => update((d) => { d.sections[si].lines!.splice(li, 1); })}><X size={10} /></MiniBtn>
+                      <MiniBtn title="Hapus baris" className="cv-x absolute -right-6 top-0.5 opacity-0 group-hover/li:opacity-100" onClick={() => update((d) => { d.sections[si].lines!.splice(li, 1); })}><X size={10} /></MiniBtn>
                     </div>
                   ))}
                   <AddBtn className="-bottom-4 group-hover/s:opacity-100" onClick={() => { update((d) => { (d.sections[si].lines ??= []).push(""); }); setFocusPath(`s${si}.l${sec.lines?.length ?? 0}`); }}>baris</AddBtn>
@@ -174,7 +181,7 @@ function ItemView({ it, si, ii, count, update, focusPath, setFocusPath }: {
             onEnter={(v) => { set((x) => { x.bullets[bi] = v; x.bullets.splice(bi + 1, 0, ""); }); setFocusPath(`${p}.b${bi + 1}`); }}
             onBackspaceEmpty={() => { set((x) => { x.bullets.splice(bi, 1); }); setFocusPath(bi > 0 ? `${p}.b${bi - 1}` : null); }}
             onEmptyBlur={() => set((x) => { if (!x.bullets[bi]) x.bullets.splice(bi, 1); })} />
-          <MiniBtn title="Hapus poin" className="absolute -right-6 top-0.5 opacity-0 group-hover/b:opacity-100" onClick={() => set((x) => { x.bullets.splice(bi, 1); })}><X size={10} /></MiniBtn>
+          <MiniBtn title="Hapus poin" className="cv-x absolute -right-6 top-0.5 opacity-0 group-hover/b:opacity-100" onClick={() => set((x) => { x.bullets.splice(bi, 1); })}><X size={10} /></MiniBtn>
         </div>
       ))}
       <Editable {...ed} path={`${p}.n`} value={it.note ?? ""} placeholder="Tautan / catatan (opsional)" optional
@@ -278,7 +285,7 @@ function Toolbar({ onUp, onDown, onDelete, label, className, style }: {
   onUp?: () => void; onDown?: () => void; onDelete: () => void; label: string; className?: string; style?: React.CSSProperties;
 }) {
   return (
-    <div className={clsx("cv-tool absolute z-10 flex flex-col gap-0.5 opacity-0 transition-opacity", className)} style={style}>
+    <div className={clsx("cv-tool cv-bar absolute z-10 flex flex-col gap-0.5 opacity-0 transition-opacity", className)} style={style}>
       <MiniBtn title={`Naikkan ${label}`} disabled={!onUp} onClick={onUp}><ArrowUp size={12} /></MiniBtn>
       <MiniBtn title={`Turunkan ${label}`} disabled={!onDown} onClick={onDown}><ArrowDown size={12} /></MiniBtn>
       <MiniBtn title={`Hapus ${label}`} danger onClick={onDelete}><Trash2 size={12} /></MiniBtn>
@@ -310,7 +317,7 @@ function MiniBtn({ children, onClick, title, className, danger, disabled }: {
 /** Tombol tambah yang melayang (tidak memakan tempat → tata letak kanvas = PDF). */
 function AddBtn({ children, onClick, className }: { children: React.ReactNode; onClick: () => void; className?: string }) {
   return (
-    <MiniBtn title={`Tambah ${children}`} onClick={onClick} className={clsx("absolute left-0 z-10 opacity-0 shadow-sm", className)}>
+    <MiniBtn title={`Tambah ${children}`} onClick={onClick} className={clsx("cv-add absolute left-0 z-10 opacity-0 shadow-sm", className)}>
       <Plus size={10} /> {children}
     </MiniBtn>
   );

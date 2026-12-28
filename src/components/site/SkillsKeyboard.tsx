@@ -29,7 +29,7 @@ export function SkillsKeyboard({ skills }: { skills: Item[] }) {
         <div className="reveal" aria-live="polite">
           <div key={s.name} className="intro">
             <p className="text-zinc-500">{s.category}</p>
-            <p className="mt-1 whitespace-nowrap font-display text-4xl font-bold tracking-[-.03em] text-zinc-100 sm:text-5xl lg:text-[2.6rem]">{s.name}</p>
+            <p className="mt-1 break-words font-display lg:whitespace-nowrap text-4xl font-bold tracking-[-.03em] text-zinc-100 sm:text-5xl lg:text-[2.6rem]">{s.name}</p>
           </div>
           <p className="mt-4 font-display text-7xl font-bold leading-none tracking-[-.05em] tabular-nums text-accent sm:text-8xl">{s.level}<span className="text-[.5em]">%</span></p>
           <div className="mt-6 h-1 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-accent transition-[width] duration-500" style={{ width: `${s.level}%` }} /></div>

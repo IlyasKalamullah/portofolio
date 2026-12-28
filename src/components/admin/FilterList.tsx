@@ -9,8 +9,8 @@ export type Layout = "list" | "gallery" | "tiles";
 
 const layouts: Record<Layout, string> = {
   list: "space-y-3",
-  gallery: "grid gap-4 sm:grid-cols-2 xl:grid-cols-3",
-  tiles: "grid gap-3 min-[420px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-4",
+  gallery: "grid gap-4 sm:grid-cols-2 xl:grid-cols-3 min-[1800px]:grid-cols-4",
+  tiles: "grid gap-3 min-[380px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 min-[1800px]:grid-cols-5",
 };
 
 /** Daftar data; kotak pencarian muncul bila datanya sudah banyak. */

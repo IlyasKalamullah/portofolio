@@ -56,7 +56,7 @@ export default async function Dashboard() {
         <div className="contact-backdrop" aria-hidden>
           <div className="hero-stage"><SceneImage name="sky" first wide /><div className="hero-clouds hero-clouds-near" /><SceneImage name="hill" wide /></div>
         </div>
-        <div className="relative flex min-h-[19rem] flex-col items-start justify-between gap-8 p-6 sm:min-h-[21rem] sm:p-9">
+        <div className="relative flex min-h-[19rem] flex-col items-start justify-between gap-8 p-6 sm:min-h-[21rem] sm:p-9 min-[1800px]:min-h-[31rem]">
           <div>
             <h1 className="font-display text-6xl font-bold leading-[.9] tracking-[-.055em] text-zinc-100 sm:text-8xl">Halo, {profile.name.split(" ")[0]}</h1>
             <p className="mt-4 text-lg text-zinc-100">{unread ? `Ada ${unread} pesan yang belum dibaca.` : "Tidak ada pesan baru."}</p>
@@ -89,7 +89,7 @@ export default async function Dashboard() {
         <section className={clsx(panel, "p-5 sm:p-6 md:col-span-2 xl:col-span-1 xl:row-span-2")}>
           <div className="mb-4 flex items-baseline justify-between">
             <h2 className="font-display text-lg font-bold tracking-tight">Pesan terbaru</h2>
-            {latest.length > 0 && <Link href="/admin/messages" className="text-sm text-accent hover:underline">Lihat semua</Link>}
+            {latest.length > 0 && <Link href="/admin/messages" className="-my-2 py-2 text-sm text-accent hover:underline">Lihat semua</Link>}
           </div>
           {latest.length === 0 ? <p className="text-zinc-400">Belum ada pesan masuk.</p> : (
             <ul className="-mx-3">
