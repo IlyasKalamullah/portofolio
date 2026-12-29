@@ -4,6 +4,7 @@ import { Socials } from "./Socials";
 import { CvButton } from "./CvButton";
 import { HeroParallax } from "./HeroParallax";
 import { Typewriter } from "./Typewriter";
+import { Birds } from "./Ornaments";
 import { Magnetic } from "./Magnetic";
 import { SceneImage } from "./SceneImage";
 import { dict, type Lang } from "@/lib/i18n";
@@ -35,6 +36,7 @@ export function Hero({ lang, profile }: { lang: Lang; profile: Profile }) {
         <Layer name="sky" speed={0.92} phone={0.8} first />
         <div className="hero-layer" data-speed={0.82} data-speed-phone={0.8} aria-hidden><div className="hero-clouds hero-clouds-far" /></div>
         <div className="hero-layer" data-speed={0.74} data-speed-phone={0.8} aria-hidden><div className="hero-clouds hero-clouds-near" /></div>
+        <div className="hero-layer" data-speed={0.7} data-speed-phone={0.7} aria-hidden><Birds /></div>
         <div className="hero-shade-title" aria-hidden />
 
         {/* Judul berada di antara awan dan bukit */}

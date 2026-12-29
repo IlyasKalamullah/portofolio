@@ -1,6 +1,7 @@
 import { Mail, MapPin, Phone } from "lucide-react";
 import type { Profile } from "@prisma/client";
 import { dict, type Lang } from "@/lib/i18n";
+import { Fireflies } from "./Ornaments";
 import { MacWindow } from "./MacWindow";
 import { ContactForm } from "./ContactForm";
 import { Socials } from "./Socials";
@@ -21,6 +22,7 @@ export function Contact({ lang, profile }: { lang: Lang; profile: Profile }) {
           <SceneImage name="hill" lazy />
         </div>
         <div className="contact-shade" />
+        <Fireflies />
       </div>
       <div className="relative mx-auto max-w-6xl px-5 pb-20 pt-28 sm:pt-36">
         <div className="reveal reveal-title">
