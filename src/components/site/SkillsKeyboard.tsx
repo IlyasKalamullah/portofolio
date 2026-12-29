@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import clsx from "clsx";
+import { useT } from "./Lang";
 import { FilterPills } from "./FilterPills";
 import { SkillLogo, type SkillLogoData } from "./SkillLogo";
 
@@ -9,6 +10,7 @@ type Item = SkillLogoData & { category: string; level: number };
 
 /** Skill sebagai tuts keyboard: sorot atau tekan satu tuts untuk melihat nama dan tingkatnya. */
 export function SkillsKeyboard({ skills }: { skills: Item[] }) {
+  const { all } = useT();
   const [category, setCategory] = useState("all");
   const [name, setName] = useState(skills[0].name);
   const s = skills.find((x) => x.name === name) ?? skills[0];
@@ -24,7 +26,7 @@ export function SkillsKeyboard({ skills }: { skills: Item[] }) {
   return (
     <>
       <FilterPills className="reveal" active={category} onSelect={pick}
-        items={[{ key: "all", label: "Semua", count: skills.length }, ...categories.map((c) => ({ key: c, label: c, count: skills.filter((x) => x.category === c).length }))]} />
+        items={[{ key: "all", label: all, count: skills.length }, ...categories.map((c) => ({ key: c, label: c, count: skills.filter((x) => x.category === c).length }))]} />
       <div className="mt-10 grid items-center gap-10 lg:grid-cols-[17rem_1fr] lg:gap-14">
         <div className="reveal" aria-live="polite">
           <div key={s.name} className="intro">

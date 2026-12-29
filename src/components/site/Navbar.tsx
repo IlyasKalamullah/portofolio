@@ -4,19 +4,17 @@ import { useState } from "react";
 import { Menu, X } from "lucide-react";
 import { Magnetic } from "./Magnetic";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { LangSwitch, useT } from "./Lang";
 
-const links = [
-  { href: "#about", label: "Tentang" },
-  { href: "#projects", label: "Proyek" },
-  { href: "#experience", label: "Pengalaman" },
-  { href: "#skills", label: "Skill" },
-  { href: "#games", label: "Game" },
-  { href: "#contact", label: "Kontak" },
-];
+const sections = [
+  "about", "projects", "experience", "skills", "games", "contact",
+] as const;
 
 /** Menu hitam kecil yang menempel di tengah atas. Selalu gelap, juga di mode terang. */
 export function Navbar({ name }: { name: string }) {
   const [open, setOpen] = useState(false);
+  const t = useT().nav;
+  const links = sections.map((key) => ({ href: `#${key}`, label: t[key] }));
   const initials = name.split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase();
 
   return (
@@ -31,11 +29,12 @@ export function Navbar({ name }: { name: string }) {
           ))}
         </ul>
         <div className="flex items-center gap-2">
+          <LangSwitch className="md:!h-8 md:!w-8" />
           <ThemeToggle className="md:!h-8 md:!w-8" />
           <Magnetic className="hidden md:inline-block" strength={0.25}>
-            <a href="#contact" className="block whitespace-nowrap rounded-full bg-[#f7ead2] px-4 py-1.5 text-[13px] font-semibold text-black transition hover:bg-accent">Hubungi saya</a>
+            <a href="#contact" className="block whitespace-nowrap rounded-full bg-[#f7ead2] px-4 py-1.5 text-[13px] font-semibold text-black transition hover:bg-accent">{t.cta}</a>
           </Magnetic>
-          <button className="grid h-10 w-10 place-items-center md:hidden" onClick={() => setOpen(!open)} aria-label="Menu" aria-expanded={open}>{open ? <X size={20} /> : <Menu size={20} />}</button>
+          <button className="grid h-10 w-10 place-items-center md:hidden" onClick={() => setOpen(!open)} aria-label={t.menu} aria-expanded={open}>{open ? <X size={20} /> : <Menu size={20} />}</button>
         </div>
       </nav>
       {open && (

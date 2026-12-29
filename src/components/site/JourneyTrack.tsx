@@ -3,11 +3,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import clsx from "clsx";
 import { ArrowLeft, ArrowRight } from "lucide-react";
+import { useT } from "./Lang";
 
 export type JourneyItem = { key: string; group: string; mark: string; title: string; place: string; meta: string; period: string; current: boolean; points: string[]; logoUrl: string | null };
 
 /** Jalur waktu yang digeser ke samping, dari sekarang ke masa lalu; tingginya tetap berapa pun jumlah riwayat. */
 export function JourneyTrack({ items }: { items: JourneyItem[] }) {
+  const t = useT().journey;
   const [active, setActive] = useState(0);
   const track = useRef<HTMLDivElement>(null);
   const drag = useRef({ on: false, x: 0, left: 0, from: 0, moved: false });
@@ -74,7 +76,7 @@ export function JourneyTrack({ items }: { items: JourneyItem[] }) {
 
   return (
     <div className="way-box">
-      <div ref={track} className="way" role="region" aria-label="Jalur pengalaman dan pendidikan, geser ke samping" tabIndex={0}
+      <div ref={track} className="way" role="region" aria-label={t.label} tabIndex={0}
         onKeyDown={(e) => {
           const to = { ArrowRight: active + 1, ArrowLeft: active - 1, Home: 0, End: items.length - 1 }[e.key];
           if (to !== undefined) { e.preventDefault(); go(to); }
@@ -125,9 +127,9 @@ export function JourneyTrack({ items }: { items: JourneyItem[] }) {
       </div>
       <div className="mx-auto mt-8 flex max-w-6xl flex-wrap items-center justify-between gap-x-8 gap-y-4 px-5">
         <div className="flex items-center gap-3">
-          <button type="button" className="way-arrow" aria-label="Riwayat sebelumnya" aria-disabled={active === 0} onClick={() => go(active - 1)}><ArrowLeft size={18} /></button>
-          <button type="button" className="way-arrow" aria-label="Riwayat berikutnya" aria-disabled={active === items.length - 1} onClick={() => go(active + 1)}><ArrowRight size={18} /></button>
-          <p className="ml-2 text-sm tabular-nums text-zinc-500" aria-live="polite">{active + 1} dari {items.length}<span className="sr-only">: {items[active].title}</span></p>
+          <button type="button" className="way-arrow" aria-label={t.prev} aria-disabled={active === 0} onClick={() => go(active - 1)}><ArrowLeft size={18} /></button>
+          <button type="button" className="way-arrow" aria-label={t.next} aria-disabled={active === items.length - 1} onClick={() => go(active + 1)}><ArrowRight size={18} /></button>
+          <p className="ml-2 text-sm tabular-nums text-zinc-500" aria-live="polite">{active + 1} {t.of} {items.length}<span className="sr-only">: {items[active].title}</span></p>
         </div>
         {groups.length > 1 && (
           <div className="flex gap-6">

@@ -6,6 +6,7 @@ import { HeroParallax } from "./HeroParallax";
 import { Typewriter } from "./Typewriter";
 import { Magnetic } from "./Magnetic";
 import { SceneImage } from "./SceneImage";
+import { dict, type Lang } from "@/lib/i18n";
 import { splitRoles } from "@/lib/text";
 
 /**
@@ -20,7 +21,8 @@ function Layer({ name, speed, phone, first }: { name: string; speed: number; pho
   );
 }
 
-export function Hero({ profile }: { profile: Profile }) {
+export function Hero({ lang, profile }: { lang: Lang; profile: Profile }) {
+  const t = dict[lang].hero;
   const [first, ...rest] = profile.name.split(" ");
   const roles = splitRoles(profile.headline);
   // urutan intro: "Halo" → nama (huruf per huruf) → status → headline → tagline → tombol
@@ -38,7 +40,7 @@ export function Hero({ profile }: { profile: Profile }) {
         {/* Judul berada di antara awan dan bukit */}
         <div className="hero-layer" data-speed={0.6} data-speed-phone={0.45}>
           <div className="hero-title">
-            <p className="intro mb-1 font-mono text-xs text-[#f3e6cf]/80 sm:text-sm">Halo, saya <span className="inline-block origin-[70%_70%] animate-[wave_2.2s_ease-in-out_1s_2]">👋</span></p>
+            <p className="intro mb-1 font-mono text-xs text-[#f3e6cf]/80 sm:text-sm">{t.hello} <span className="inline-block origin-[70%_70%] animate-[wave_2.2s_ease-in-out_1s_2]">👋</span></p>
             <h1 className="font-display font-bold tracking-tight text-[#f7ead2]" aria-label={profile.name}>
               <span className="rise-line hero-first" style={{ "--n": Math.max(first.length, 5) } as React.CSSProperties} aria-hidden>
                 {Array.from(first).map((ch, i) => (
@@ -69,7 +71,7 @@ export function Hero({ profile }: { profile: Profile }) {
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-75 motion-reduce:animate-none" />
                   <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
                 </span>
-                Tersedia untuk project baru
+                {t.available}
               </span>
             )}
             {profile.location && <span className="inline-flex items-center gap-1.5"><MapPin size={13} /> {profile.location}</span>}
@@ -83,7 +85,7 @@ export function Hero({ profile }: { profile: Profile }) {
         <div className="intro relative flex flex-wrap lg:shrink-0 items-center gap-x-3 gap-y-3" style={seq(3)}>
           <Magnetic>
             <a href="#projects" className="group inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-semibold text-black transition hover:bg-accent-soft hover:shadow-[0_0_30px_-4px_rgb(var(--accent)/.6)]">
-              Lihat karya saya <ArrowUpRight size={18} className="transition group-hover:rotate-45" />
+              {t.work} <ArrowUpRight size={18} className="transition group-hover:rotate-45" />
             </a>
           </Magnetic>
           <CvButton id={profile.resumeUrl} en={profile.resumeUrlEn} compact />

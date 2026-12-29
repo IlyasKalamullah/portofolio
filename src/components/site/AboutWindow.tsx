@@ -6,6 +6,7 @@ import { BadgeCheck, Layers, MapPin, Trophy, UserRound } from "lucide-react";
 import { CountUp } from "./CountUp";
 import { TabbedWindow } from "./MacWindow";
 import { SkillLogo, type SkillLogoData } from "./SkillLogo";
+import { useT } from "./Lang";
 import { delay } from "@/lib/motion";
 
 type Props = {
@@ -20,20 +21,21 @@ type Props = {
 };
 
 const MENU = [
-  { key: "profile", label: "Profil", icon: UserRound },
-  { key: "stats", label: "Pencapaian", icon: Trophy },
-  { key: "stack", label: "Tech stack", icon: Layers },
-  { key: "status", label: "Status", icon: BadgeCheck },
+  { key: "profile", icon: UserRound },
+  { key: "stats", icon: Trophy },
+  { key: "stack", icon: Layers },
+  { key: "status", icon: BadgeCheck },
 ] as const;
 type Key = (typeof MENU)[number]["key"];
 
 /** Jendela bergaya macOS: menu di kiri, isi di tengah, foto di kanan. */
 export function AboutWindow(p: Props) {
   const [active, setActive] = useState<Key>("profile");
-  const menu = MENU.filter((m) => m.key !== "stack" || p.skills.length > 0);
+  const t = useT().about;
+  const menu = MENU.filter((m) => m.key !== "stack" || p.skills.length > 0).map((m) => ({ ...m, label: t.menu[m.key] }));
 
   return (
-    <TabbedWindow title={p.name} label="Tentang saya" items={[...menu]} active={active} onSelect={(k) => setActive(k as Key)} bodyClass="mac-body-info"
+    <TabbedWindow title={p.name} label={t.label} items={menu} active={active} onSelect={(k) => setActive(k as Key)} bodyClass="mac-body-info"
       aside={
         <figure className="mac-info">
           <Photo {...p} className="min-h-0 w-full flex-1 rounded-2xl" />
@@ -47,10 +49,10 @@ export function AboutWindow(p: Props) {
             <>
               <Photo {...p} className="intro mb-7 aspect-[4/3] w-full rounded-2xl object-[50%_70%] md:aspect-[3/2] lg:hidden" />
               <p className="intro font-display text-[1.7rem] font-semibold leading-[1.14] tracking-tight text-zinc-100 sm:text-4xl lg:text-[2.7rem]">
-                {p.role} yang senang membangun produk digital yang <span className="text-accent">berguna</span> dan <span className="text-accent">indah</span>.
+                {p.role} {t.intro[0]} <span className="text-accent">{t.intro[1]}</span> {t.intro[2]} <span className="text-accent">{t.intro[3]}</span>.
               </p>
               <div className="intro mt-6 max-w-xl space-y-4 leading-relaxed text-zinc-400 lg:text-lg" style={delay(1)}>
-                {p.bio.length ? p.bio.map((t, i) => <p key={i}>{t}</p>) : <p>Tulis bio Anda dari admin dashboard.</p>}
+                {p.bio.length ? p.bio.map((t, i) => <p key={i}>{t}</p>) : <p>{t.noBio}</p>}
               </div>
             </>
           )}
@@ -83,12 +85,12 @@ export function AboutWindow(p: Props) {
               <div className="intro">
                 <p className="flex items-center gap-3 font-display text-3xl font-semibold tracking-tight text-zinc-100 sm:text-4xl">
                   <span className={clsx("h-3 w-3 shrink-0 rounded-full", p.available ? "bg-[#28c840]" : "bg-zinc-600")} aria-hidden />
-                  {p.available ? "Open to work" : "Sedang sibuk"}
+                  {p.available ? t.open : t.busy}
                 </p>
-                <p className="mt-3 text-zinc-400 sm:text-lg">{p.available ? "Siap berkolaborasi di project berikutnya." : "Tetap boleh menyapa!"}</p>
+                <p className="mt-3 text-zinc-400 sm:text-lg">{p.available ? t.openDesc : t.busyDesc}</p>
               </div>
               <div className="intro border-t border-white/10 pt-8" style={delay(1)}>
-                <p className="text-sm text-zinc-500">Berbasis di</p>
+                <p className="text-sm text-zinc-500">{t.based}</p>
                 <p className="mt-2 flex items-center gap-2.5 font-display text-2xl font-semibold text-zinc-100"><MapPin size={22} className="text-accent" /> {p.location}</p>
               </div>
             </div>

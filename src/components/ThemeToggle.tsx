@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Moon, Sun } from "lucide-react";
 import clsx from "clsx";
+import { useT } from "@/components/site/Lang";
 
 type Theme = "dark" | "light";
 
@@ -16,6 +17,7 @@ function apply(theme: Theme) {
 }
 
 export function ThemeToggle({ className }: { className?: string }) {
+  const t = useT().theme;
   const [theme, setTheme] = useState<Theme>("dark");
 
   useEffect(() => {
@@ -47,8 +49,8 @@ export function ThemeToggle({ className }: { className?: string }) {
     <button
       type="button"
       onClick={toggle}
-      aria-label={theme === "dark" ? "Ganti ke mode terang" : "Ganti ke mode gelap"}
-      title={theme === "dark" ? "Mode terang" : "Mode gelap"}
+      aria-label={theme === "dark" ? t.toLight : t.toDark}
+      title={theme === "dark" ? t.light : t.dark}
       className={clsx(
         "relative grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-full border border-white/10 text-zinc-300 transition hover:border-accent/50 hover:text-accent",
         className,

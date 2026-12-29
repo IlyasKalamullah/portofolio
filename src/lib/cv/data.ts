@@ -4,6 +4,7 @@ import { getProfile } from "@/lib/data";
 import { primaryRole } from "@/lib/text";
 import { translateMany, type TranslationRow } from "@/lib/translate";
 import { isActivity } from "@/lib/certificates";
+import { dateEn, degreeEn, jobTypeEn } from "@/lib/terms";
 
 export type CvLang = "id" | "en";
 export type CvSection = "summary" | "experience" | "education" | "skills" | "projects" | "activities" | "certificates";
@@ -48,24 +49,6 @@ const bullets = (s?: string | null) =>
   clean(s).split(/\n+/).map((l) => l.replace(/^[-•*▹]\s*/, "").trim()).filter(Boolean);
 const stripUrl = (u?: string | null) => clean(u).replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/$/, "");
 
-// ---------- Kamus tetap (tanpa mesin terjemah) ----------
-const MONTHS: [RegExp, string][] = [
-  [/\bjanuari\b/gi, "Jan"], [/\bfebruari\b/gi, "Feb"], [/\bmaret\b/gi, "Mar"], [/\bapril\b/gi, "Apr"],
-  [/\bmei\b/gi, "May"], [/\bjuni\b/gi, "Jun"], [/\bjuli\b/gi, "Jul"], [/\bagustus\b|\bagu\b|\bags\b|\bagt\b/gi, "Aug"],
-  [/\bseptember\b/gi, "Sep"], [/\boktober\b|\bokt\b/gi, "Oct"], [/\bnovember\b/gi, "Nov"], [/\bdesember\b|\bdes\b/gi, "Dec"],
-  [/\bsekarang\b|\bsaat ini\b/gi, "Present"],
-];
-const DEGREES: Record<string, string> = {
-  s1: "Bachelor's Degree", s2: "Master's Degree", s3: "Doctoral Degree", d1: "Diploma (D1)", d2: "Diploma (D2)",
-  d3: "Associate Degree (D3)", d4: "Bachelor of Applied Science (D4)", sma: "Senior High School", smk: "Vocational High School",
-  ma: "Senior High School", smp: "Junior High School",
-};
-const JOB_TYPES: Record<string, string> = {
-  kontrak: "Contract", organisasi: "Organization", magang: "Internship", "paruh waktu": "Part-time", "penuh waktu": "Full-time",
-  "pekerja lepas": "Freelance", relawan: "Volunteer", sukarelawan: "Volunteer",
-};
-const dateEn = (s: string) => MONTHS.reduce((acc, [re, en]) => acc.replace(re, en), s);
-
 type Tr = (s: string) => string;
 
 export async function buildCv(opts: CvOptions): Promise<CvData> {
@@ -93,8 +76,8 @@ export async function buildCvWithTranslations(opts: CvOptions) {
   const contacts = [p.location, p.email, phone, stripUrl(p.linkedin), stripUrl(p.github), stripUrl(opts.portfolioUrl || p.website)]
     .map(clean).filter(Boolean);
   const date = (s?: string | null) => (en ? dateEn(clean(s)) : clean(s));
-  const degree = (s: string) => (en ? DEGREES[s.toLowerCase().replace(/[^a-z0-9]/g, "")] ?? null : null);
-  const jobType = (s: string) => (en ? JOB_TYPES[s.toLowerCase()] ?? s : s);
+  const degree = (s: string) => (en ? degreeEn(s) : null);
+  const jobType = (s: string) => (en ? jobTypeEn(s) : s);
 
   const build = (t: Tr) => {
     const sections: CvData["sections"] = [];

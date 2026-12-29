@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useT } from "../Lang";
 import { Play, RotateCcw, Trophy, Coffee, Gauge } from "lucide-react";
 import { useBest } from "./useBest";
 import { Overlay, StartButton, Stat } from "./BugSmasher";
@@ -26,6 +27,8 @@ function readTheme() {
 export function DevRunner() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const box = useRef<HTMLDivElement>(null);
+  const t = useT().games;
+  const how = t.run.how;
   const [phase, setPhase] = useState<"idle" | "playing" | "over">("idle");
   const [hud, setHud] = useState({ score: 0, coffee: 0, speed: 1 });
   const [best, submitBest] = useBest("game-dev-runner-best");
@@ -211,15 +214,15 @@ export function DevRunner() {
   return (
     <div className="mx-auto w-full max-w-3xl select-none">
       <div className="mb-4 grid grid-cols-3 gap-2 text-center sm:mx-auto sm:max-w-md">
-        <Stat label="Skor" value={hud.score} accent />
-        <Stat label="Kopi" value={hud.coffee} icon={<Coffee size={12} />} />
-        <Stat label="Terbaik" value={best} icon={<Trophy size={12} />} />
+        <Stat label={t.score} value={hud.score} accent />
+        <Stat label={t.run.coffee} value={hud.coffee} icon={<Coffee size={12} />} />
+        <Stat label={t.best} value={best} icon={<Trophy size={12} />} />
       </div>
       <div
         ref={box}
         tabIndex={0}
         role="application"
-        aria-label="Game Dev Runner. Tekan spasi atau ketuk untuk melompat."
+        aria-label={t.run.aria}
         onPointerDown={(e) => { if ((e.target as HTMLElement).closest("button")) return; e.preventDefault(); box.current?.focus({ preventScroll: true }); jump(); }}
         className="relative touch-manipulation overflow-hidden rounded-2xl border border-white/10 bg-ink-900/60 outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
         style={{ height: H }}
@@ -233,17 +236,17 @@ export function DevRunner() {
             {phase === "idle" ? (
               <>
                 <p className="font-display text-2xl font-bold">Dev Runner 🏃</p>
-                <p className="mt-2 max-w-xs text-sm text-zinc-300">Lompati <span className="text-red-400">bug</span>, ambil <span className="text-amber-300">kopi</span> (+50), dan <b>jangan lompat</b> saat <span className="text-sky-300">deadline</span> terbang lewat!</p>
-                <p className="mt-2 text-xs text-zinc-500">Spasi / ↑ untuk lompat · ketuk layar di HP</p>
-                <StartButton onClick={start}><Play size={16} /> Mulai</StartButton>
+                <p className="mt-2 max-w-xs text-sm text-zinc-300">{how[0]} <span className="text-red-400">{how[1]}</span>{how[2]} <span className="text-amber-300">{how[3]}</span> {how[4]} <b>{how[5]}</b> {how[6]} <span className="text-sky-300">{how[7]}</span> {how[8]}</p>
+                <p className="mt-2 text-xs text-zinc-500">{t.run.tip}</p>
+                <StartButton onClick={start}><Play size={16} /> {t.start}</StartButton>
               </>
             ) : (
               <>
-                <p className="font-mono text-xs uppercase tracking-widest text-zinc-400">Kena bug!</p>
+                <p className="font-mono text-xs uppercase tracking-widest text-zinc-400">{t.run.over}</p>
                 <p className="mt-1 font-display text-5xl font-bold text-accent">{hud.score}</p>
-                {newBest && hud.score > 0 && <p className="mt-1 animate-pop text-sm font-semibold text-accent">🏆 Rekor baru!</p>}
-                <p className="mt-2 text-sm text-zinc-400">☕ {hud.coffee} kopi diminum</p>
-                <StartButton onClick={start}><RotateCcw size={16} /> Main lagi</StartButton>
+                {newBest && hud.score > 0 && <p className="mt-1 animate-pop text-sm font-semibold text-accent">🏆 {t.record}</p>}
+                <p className="mt-2 text-sm text-zinc-400">☕ {hud.coffee} {t.run.drunk}</p>
+                <StartButton onClick={start}><RotateCcw size={16} /> {t.again}</StartButton>
               </>
             )}
           </Overlay>

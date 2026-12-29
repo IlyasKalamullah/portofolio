@@ -5,12 +5,12 @@ import { SkillLogo } from "./SkillLogo";
 type Item = Pick<Skill, "id" | "name" | "category" | "iconUrl">;
 
 /** Deretan kartu skill yang bergeser terus. Berhenti saat disorot; bisa digeser manual jika pengguna memilih gerakan minimal. */
-export function Marquee({ items }: { items: Item[] }) {
+export function Marquee({ items, label }: { items: Item[]; label: string }) {
   if (items.length === 0) return null;
   // satu putaran minimal 12 kartu agar layar lebar selalu terisi
   const loop = Array.from({ length: Math.ceil(12 / items.length) }, () => items).flat();
   return (
-    <div className="skill-strip always-dark bg-ink-900" role="region" aria-label="Skill dan tools yang dikuasai">
+    <div className="skill-strip always-dark bg-ink-900" role="region" aria-label={label}>
       <div className="skill-track" style={{ animationDuration: `${loop.length * 4.5}s` }}>
         {[0, 1].map((half) => (
           <ul key={half} className="flex shrink-0" aria-hidden={half === 1 || undefined}>

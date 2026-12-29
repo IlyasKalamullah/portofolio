@@ -125,7 +125,7 @@ export function SortableList({ items, action, className }: { items: SortableItem
           return (
             <li key={item.id} style={{ transform: shift(i) }}
               className={clsx("relative min-w-0 rounded-2xl", held ? "z-20 shadow-2xl ring-2 ring-accent" : drag && "transition-transform duration-200 motion-reduce:transition-none")}>
-              {item.row}
+              <div>{item.row}</div>
               <button type="button" aria-label={`Pindahkan ${item.label}, posisi ${i + 1} dari ${shown.length}. Geser, atau tekan panah atas dan bawah.`} title="Geser untuk mengubah urutan"
                 onPointerDown={(e) => begin(e, i)}
                 onContextMenu={(e) => e.preventDefault()}

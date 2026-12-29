@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useT } from "../Lang";
 import { Play, RotateCcw, Star as StarIcon, Trophy } from "lucide-react";
 import { useBest } from "./useBest";
 import { Overlay, StartButton, Stat } from "./BugSmasher";
@@ -20,6 +21,7 @@ const css = (c: RGB, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
 export function CloudJump() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const box = useRef<HTMLDivElement>(null);
+  const t = useT().games;
   const [phase, setPhase] = useState<"idle" | "playing" | "over">("idle");
   const [hud, setHud] = useState({ score: 0, stars: 0 });
   const [best, submitBest] = useBest("game-cloud-jump-best");
@@ -115,15 +117,15 @@ export function CloudJump() {
   return (
     <div className="mx-auto w-full max-w-md select-none">
       <div className="mb-4 grid grid-cols-3 gap-2 text-center">
-        <Stat label="Skor" value={hud.score} accent />
-        <Stat label="Bintang" value={hud.stars} icon={<StarIcon size={12} />} />
-        <Stat label="Terbaik" value={best} icon={<Trophy size={12} />} />
+        <Stat label={t.score} value={hud.score} accent />
+        <Stat label={t.cloud.stars} value={hud.stars} icon={<StarIcon size={12} />} />
+        <Stat label={t.best} value={best} icon={<Trophy size={12} />} />
       </div>
       <div
         ref={box}
         tabIndex={0}
         role="application"
-        aria-label="Game Cloud Jump. Tekan spasi untuk mulai, panah kiri dan kanan untuk bergerak."
+        aria-label={t.cloud.aria}
         onKeyDown={(e) => onKey(e, true)}
         onKeyUp={(e) => onKey(e, false)}
         onBlur={() => { s.current.left = s.current.right = false; }}
@@ -141,17 +143,17 @@ export function CloudJump() {
             {phase === "idle" ? (
               <>
                 <p className="font-display text-2xl font-bold">Cloud Jump ☁️</p>
-                <p className="mt-2 max-w-xs text-sm text-zinc-300">Lompat setinggi mungkin dari sore sampai malam. Ambil <b className="text-accent">bintang</b> (+50), dan hati-hati: awan kelabu hanya bisa dipijak sekali!</p>
-                <p className="mt-2 text-xs text-zinc-400">← → atau gerakkan mouse · geser jari di HP</p>
-                <StartButton onClick={start}><Play size={16} /> Mulai</StartButton>
+                <p className="mt-2 max-w-xs text-sm text-zinc-300">{t.cloud.how[0]} <b className="text-accent">{t.cloud.how[1]}</b> {t.cloud.how[2]}</p>
+                <p className="mt-2 text-xs text-zinc-400">{t.cloud.tip}</p>
+                <StartButton onClick={start}><Play size={16} /> {t.start}</StartButton>
               </>
             ) : (
               <>
-                <p className="font-mono text-xs uppercase tracking-widest text-zinc-400">Jatuh!</p>
+                <p className="font-mono text-xs uppercase tracking-widest text-zinc-400">{t.cloud.over}</p>
                 <p className="mt-1 font-display text-5xl font-bold text-accent">{hud.score}</p>
-                {newBest && hud.score > 0 && <p className="mt-1 animate-pop text-sm font-semibold text-accent">🏆 Rekor baru!</p>}
-                <p className="mt-2 text-sm text-zinc-400">⭐ {hud.stars} bintang terkumpul</p>
-                <StartButton onClick={start}><RotateCcw size={16} /> Main lagi</StartButton>
+                {newBest && hud.score > 0 && <p className="mt-1 animate-pop text-sm font-semibold text-accent">🏆 {t.record}</p>}
+                <p className="mt-2 text-sm text-zinc-400">⭐ {hud.stars} {t.cloud.got}</p>
+                <StartButton onClick={start}><RotateCcw size={16} /> {t.again}</StartButton>
               </>
             )}
           </Overlay>

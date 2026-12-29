@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ChevronDown, Download } from "lucide-react";
 import clsx from "clsx";
+import { useLang, useT } from "./Lang";
 
 const base = "inline-flex items-center gap-2 rounded-full border font-semibold transition hover:border-white/40";
 const sizes = {
@@ -13,6 +14,8 @@ const sizes = {
 /** Tombol "Unduh CV". Jika ada CV Indonesia & Inggris, tampil menu pilihan bahasa. `compact`: versi kecil di hero, menu membuka ke atas. */
 export function CvButton({ id, en, compact = false }: { id?: string | null; en?: string | null; compact?: boolean }) {
   const btn = clsx(base, compact ? sizes.compact : sizes.normal);
+  const lang = useLang();
+  const label = useT().hero.cv;
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -30,7 +33,7 @@ export function CvButton({ id, en, compact = false }: { id?: string | null; en?:
   if (only) {
     return (
       <a href={only} target="_blank" rel="noreferrer" className={btn}>
-        <Download size={16} /> Unduh CV
+        <Download size={16} /> {label}
       </a>
     );
   }
@@ -39,11 +42,12 @@ export function CvButton({ id, en, compact = false }: { id?: string | null; en?:
     { href: id!, flag: "🇮🇩", label: "Bahasa Indonesia" },
     { href: en!, flag: "🇬🇧", label: "English" },
   ];
+  if (lang === "en") options.reverse();
 
   return (
     <div ref={ref} className="relative">
       <button type="button" onClick={() => setOpen((o) => !o)} aria-haspopup="menu" aria-expanded={open} className={btn}>
-        <Download size={16} /> Unduh CV
+        <Download size={16} /> {label}
         <ChevronDown size={14} className={clsx("transition-transform", open && "rotate-180")} />
       </button>
       {open && (

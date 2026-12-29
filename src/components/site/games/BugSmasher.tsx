@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useT } from "../Lang";
 import clsx from "clsx";
 import { Play, RotateCcw, Timer, Trophy, Zap } from "lucide-react";
 import { useBest } from "./useBest";
@@ -16,6 +17,7 @@ const POINTS: Record<Kind, number> = { bug: 10, fast: 20, feature: -15 };
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 export function BugSmasher() {
+  const t = useT().games;
   const [phase, setPhase] = useState<"idle" | "playing" | "over">("idle");
   const [, force] = useState(0);
   const [best, submitBest] = useBest("game-bug-smasher-best");
@@ -101,9 +103,9 @@ export function BugSmasher() {
     <div className="mx-auto w-full max-w-md select-none">
       {/* HUD */}
       <div className="mb-4 grid grid-cols-3 gap-2 text-center">
-        <Stat label="Skor" value={s.score} accent />
+        <Stat label={t.score} value={s.score} accent />
         <Stat label="Combo" value={`x${mult}`} icon={<Zap size={12} />} />
-        <Stat label="Terbaik" value={best} icon={<Trophy size={12} />} />
+        <Stat label={t.best} value={best} icon={<Trophy size={12} />} />
       </div>
       <div className="mb-4 flex items-center gap-2">
         <Timer size={14} className="text-zinc-500" />
@@ -123,7 +125,7 @@ export function BugSmasher() {
               <button
                 key={cell}
                 type="button"
-                aria-label={m ? (m.kind === "feature" ? "Fitur, jangan dipukul" : "Bug, pukul!") : "Kosong"}
+                aria-label={m ? (m.kind === "feature" ? t.smash.feature : t.smash.bug) : t.smash.empty}
                 onPointerDown={(e) => { e.preventDefault(); if (m) hit(m); }}
                 className={clsx(
                   "relative aspect-square overflow-hidden rounded-xl border transition-colors",
@@ -152,21 +154,21 @@ export function BugSmasher() {
               <>
                 <p className="font-display text-2xl font-bold">Bug Smasher 🐛</p>
                 <ul className="mt-3 space-y-1.5 text-left text-sm text-zinc-300">
-                  <li className="flex items-center gap-2"><BugIcon className="h-6 w-6 shrink-0" /> Pukul bug: <b className="text-accent">+10</b></li>
-                  <li className="flex items-center gap-2"><BugIcon fast className="h-6 w-6 shrink-0" /> Bug cepat: <b className="text-accent">+20</b></li>
-                  <li className="flex items-center gap-2"><FeatureIcon className="h-6 w-6 shrink-0" /> Jangan pukul fitur: <b className="text-red-400">−15</b></li>
+                  <li className="flex items-center gap-2"><BugIcon className="h-6 w-6 shrink-0" /> {t.smash.hit}: <b className="text-accent">+10</b></li>
+                  <li className="flex items-center gap-2"><BugIcon fast className="h-6 w-6 shrink-0" /> {t.smash.fast}: <b className="text-accent">+20</b></li>
+                  <li className="flex items-center gap-2"><FeatureIcon className="h-6 w-6 shrink-0" /> {t.smash.avoid}: <b className="text-red-400">−15</b></li>
                 </ul>
-                <p className="mt-2 text-xs text-zinc-500">Pukul berturut-turut untuk combo x2 & x3 · 30 detik</p>
-                <StartButton onClick={start}><Play size={16} /> Mulai</StartButton>
+                <p className="mt-2 text-xs text-zinc-500">{t.smash.tip}</p>
+                <StartButton onClick={start}><Play size={16} /> {t.start}</StartButton>
               </>
             ) : (
               <>
-                <p className="font-mono text-xs uppercase tracking-widest text-zinc-400">Waktu habis</p>
+                <p className="font-mono text-xs uppercase tracking-widest text-zinc-400">{t.smash.over}</p>
                 <p className="mt-1 font-display text-5xl font-bold text-accent">{s.score}</p>
-                {newBest && s.score > 0 && <p className="mt-1 animate-pop text-sm font-semibold text-accent">🏆 Rekor baru!</p>}
-                <p className="mt-2 text-sm text-zinc-400">{s.hits} bug dibasmi · {s.misses} lolos</p>
-                <p className="mt-1 text-xs text-zinc-500">{rank(s.score)}</p>
-                <StartButton onClick={start}><RotateCcw size={16} /> Main lagi</StartButton>
+                {newBest && s.score > 0 && <p className="mt-1 animate-pop text-sm font-semibold text-accent">🏆 {t.record}</p>}
+                <p className="mt-2 text-sm text-zinc-400">{s.hits} {t.smash.hits} · {s.misses} {t.smash.missed}</p>
+                <p className="mt-1 text-xs text-zinc-500">{rank(s.score) ?? t.smash.intern}</p>
+                <StartButton onClick={start}><RotateCcw size={16} /> {t.again}</StartButton>
               </>
             )}
           </Overlay>
@@ -180,7 +182,7 @@ function rank(score: number) {
   if (score >= 600) return "Senior Bug Hunter 🧙";
   if (score >= 350) return "Mid-level Debugger 🔧";
   if (score >= 150) return "Junior Developer 💻";
-  return "Intern — coba lagi! ☕";
+  return null;
 }
 
 export function Stat({ label, value, icon, accent }: { label: string; value: React.ReactNode; icon?: React.ReactNode; accent?: boolean }) {

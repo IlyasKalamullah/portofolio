@@ -6,6 +6,7 @@ import { ArrowUpRight, Award, Users } from "lucide-react";
 import { isPdf } from "@/lib/file";
 import { isActivity } from "@/lib/certificates";
 import { delay } from "@/lib/motion";
+import { useT } from "./Lang";
 import { FilterPills } from "./FilterPills";
 
 export type CertCard = {
@@ -21,6 +22,7 @@ export type CertCard = {
 };
 
 export function CertificatesSection({ items }: { items: CertCard[] }) {
+  const { all, certs: t } = useT();
   const [tab, setTab] = useState("all");
   const activities = items.filter((c) => isActivity(c.type));
   const certs = items.filter((c) => !isActivity(c.type));
@@ -30,7 +32,7 @@ export function CertificatesSection({ items }: { items: CertCard[] }) {
     <>
       {certs.length > 0 && activities.length > 0 && (
         <FilterPills className="reveal mb-8" active={tab} onSelect={setTab}
-          items={[{ key: "all", label: "Semua", count: items.length }, { key: "cert", label: "Sertifikasi", count: certs.length }, { key: "activity", label: "Organisasi & Kegiatan", count: activities.length }]} />
+          items={[{ key: "all", label: all, count: items.length }, { key: "cert", label: t.cert, count: certs.length }, { key: "activity", label: t.activity, count: activities.length }]} />
       )}
       <ul key={tab} className="papers no-scrollbar">
         {list.map((c, i) => <Paper key={c.id} c={c} index={i} />)}
