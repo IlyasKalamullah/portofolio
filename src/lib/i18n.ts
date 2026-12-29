@@ -42,7 +42,7 @@ const id = {
     title: "Istirahat sejenak", desc: "Tiga mini game buatan saya sendiri. Coba kalahkan skor terbaikmu!", pick: "Pilih game",
     score: "Skor", best: "Terbaik", start: "Mulai", again: "Main lagi", record: "Rekor baru!",
     board: {
-      title: "Papan skor", empty: "Belum ada skor. Jadilah yang pertama!", you: "kamu", yours: "Skor kamu", enter: "Skormu masuk 10 besar! Tulis namamu:", name: "Nama kamu", hint: "Nama akan terlihat oleh semua pengunjung.",
+      title: "Papan skor", empty: "Belum ada skor. Jadilah yang pertama!", you: "kamu", yours: "Skor kamu", place: "Peringkat {n}!", enter: "Tulis namamu untuk masuk papan skor.", name: "Nama kamu", hint: "Nama akan terlihat oleh semua pengunjung.",
       save: "Simpan skor", saving: "Menyimpan…", saved: "Skor tersimpan!", need: "Kurang {n} poin lagi untuk masuk 10 besar.", keep: "Skor tersimpanmu masih lebih tinggi.",
       failed: "Papan skor belum bisa dimuat.", retry: "Coba lagi",
       errors: { name: "Nama ini tidak bisa dipakai. Coba nama lain.", busy: "Papan skor sedang ramai. Coba lagi sebentar lagi.", run: "Permainan ini tidak bisa disimpan. Main lagi, ya.", other: "Skor gagal disimpan. Coba lagi." },
@@ -104,7 +104,7 @@ const en: typeof id = {
     title: "Take a short break", desc: "Three mini games I built myself. Try to beat your best score!", pick: "Choose a game",
     score: "Score", best: "Best", start: "Start", again: "Play again", record: "New record!",
     board: {
-      title: "High scores", empty: "No scores yet. Be the first!", you: "you", yours: "Your score", enter: "You made the top 10! Enter your name:", name: "Your name", hint: "Your name will be visible to all visitors.",
+      title: "High scores", empty: "No scores yet. Be the first!", you: "you", yours: "Your score", place: "You placed #{n}!", enter: "Enter your name to join the high scores.", name: "Your name", hint: "Your name will be visible to all visitors.",
       save: "Save score", saving: "Saving…", saved: "Score saved!", need: "{n} more points to reach the top 10.", keep: "Your saved score is still higher.",
       failed: "The high scores couldn't be loaded.", retry: "Try again",
       errors: { name: "That name can't be used. Try another one.", busy: "The scoreboard is busy. Try again in a moment.", run: "This game can't be saved. Please play again.", other: "Your score couldn't be saved. Try again." },

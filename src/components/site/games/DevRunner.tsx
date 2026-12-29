@@ -2,10 +2,11 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useT } from "../Lang";
-import { Play, RotateCcw, Trophy, Coffee, Gauge } from "lucide-react";
+import { Play, RotateCcw, Coffee, Gauge } from "lucide-react";
 import { useBest } from "./useBest";
 import type { GameEvents } from "./Leaderboard";
-import { Overlay, StartButton, Stat } from "./BugSmasher";
+import { Overlay, StartButton } from "./BugSmasher";
+import { ScoreHud } from "./ScoreHud";
 
 type Obstacle = { x: number; w: number; h: number; y: number; kind: "bug" | "bug2" | "deadline" };
 type Coffee = { x: number; y: number; taken: boolean };
@@ -216,11 +217,7 @@ export function DevRunner({ onStart, onEnd }: GameEvents) {
 
   return (
     <div className="mx-auto w-full max-w-3xl select-none">
-      <div className="mb-4 grid grid-cols-3 gap-2 text-center sm:mx-auto sm:max-w-md">
-        <Stat label={t.score} value={hud.score} accent />
-        <Stat label={t.run.coffee} value={hud.coffee} icon={<Coffee size={12} />} />
-        <Stat label={t.best} value={best} icon={<Trophy size={12} />} />
-      </div>
+      <ScoreHud label={t.score} score={hud.score} best={best} bestLabel={t.best} recordLabel={t.record} extra={{ label: t.run.coffee, value: hud.coffee, icon: <Coffee size={14} /> }} />
       <div
         ref={box}
         tabIndex={0}

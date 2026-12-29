@@ -2,10 +2,11 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useT } from "../Lang";
-import { Play, RotateCcw, Star as StarIcon, Trophy } from "lucide-react";
+import { Play, RotateCcw, Star as StarIcon } from "lucide-react";
 import { useBest } from "./useBest";
 import type { GameEvents } from "./Leaderboard";
-import { Overlay, StartButton, Stat } from "./BugSmasher";
+import { Overlay, StartButton } from "./BugSmasher";
+import { ScoreHud } from "./ScoreHud";
 import { H, W, PLAYER_H, createGame, score, step, type Cloud, type Game } from "./cloudRules";
 
 type RGB = [number, number, number];
@@ -119,11 +120,7 @@ export function CloudJump({ onStart, onEnd }: GameEvents) {
 
   return (
     <div className="mx-auto w-full max-w-md select-none">
-      <div className="mb-4 grid grid-cols-3 gap-2 text-center">
-        <Stat label={t.score} value={hud.score} accent />
-        <Stat label={t.cloud.stars} value={hud.stars} icon={<StarIcon size={12} />} />
-        <Stat label={t.best} value={best} icon={<Trophy size={12} />} />
-      </div>
+      <ScoreHud label={t.score} score={hud.score} best={best} bestLabel={t.best} recordLabel={t.record} extra={{ label: t.cloud.stars, value: hud.stars, icon: <StarIcon size={14} /> }} />
       <div
         ref={box}
         tabIndex={0}

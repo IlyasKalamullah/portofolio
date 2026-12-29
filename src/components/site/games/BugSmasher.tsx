@@ -3,8 +3,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useT } from "../Lang";
 import clsx from "clsx";
-import { Play, RotateCcw, Timer, Trophy, Zap } from "lucide-react";
+import { Play, RotateCcw, Timer, Zap } from "lucide-react";
 import { useBest } from "./useBest";
+import { ScoreHud } from "./ScoreHud";
 import type { GameEvents } from "./Leaderboard";
 
 type Kind = "bug" | "fast" | "feature";
@@ -105,11 +106,7 @@ export function BugSmasher({ onStart, onEnd }: GameEvents) {
   return (
     <div className="mx-auto w-full max-w-md select-none">
       {/* HUD */}
-      <div className="mb-4 grid grid-cols-3 gap-2 text-center">
-        <Stat label={t.score} value={s.score} accent />
-        <Stat label="Combo" value={`x${mult}`} icon={<Zap size={12} />} />
-        <Stat label={t.best} value={best} icon={<Trophy size={12} />} />
-      </div>
+      <ScoreHud label={t.score} score={s.score} best={best} bestLabel={t.best} recordLabel={t.record} extra={{ label: "Combo", value: `x${mult}`, icon: <Zap size={14} /> }} />
       <div className="mb-4 flex items-center gap-2">
         <Timer size={14} className="text-zinc-500" />
         <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/5">
@@ -186,15 +183,6 @@ function rank(score: number) {
   if (score >= 350) return "Mid-level Debugger 🔧";
   if (score >= 150) return "Junior Developer 💻";
   return null;
-}
-
-export function Stat({ label, value, icon, accent }: { label: string; value: React.ReactNode; icon?: React.ReactNode; accent?: boolean }) {
-  return (
-    <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] px-2 py-2">
-      <p className="flex items-center justify-center gap-1 font-mono text-[10px] uppercase tracking-widest text-zinc-500">{icon}{label}</p>
-      <p className={clsx("font-display text-xl font-bold tabular-nums", accent && "text-accent")}>{value}</p>
-    </div>
-  );
 }
 
 export function Overlay({ children }: { children: React.ReactNode }) {

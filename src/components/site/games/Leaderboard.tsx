@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import clsx from "clsx";
-import { Loader2, Trophy } from "lucide-react";
+import { Loader2, Star } from "lucide-react";
 import { BOARD_SIZE, GAME_LABEL, NAME_MAX, type GameKey, type ScoreRow } from "@/lib/scoreRules";
 import { useT } from "../Lang";
 
@@ -94,55 +94,84 @@ export function Leaderboard({ game, finished }: { game: GameKey; finished: Finis
     }
   };
 
-  return (
-    <section aria-labelledby="board-title" className="rounded-[2rem] border border-white/10 bg-ink-800 p-5 sm:p-8">
-      <h3 id="board-title" className="flex flex-wrap items-baseline gap-x-3 font-display text-2xl font-bold tracking-tight">
-        <Trophy size={20} className="self-center text-accent" aria-hidden /> {t.title} <span className="text-base font-medium text-zinc-500">{GAME_LABEL[game]}</span>
-      </h3>
+  const place = (rows?.filter((r) => r.id !== mine?.id && r.score >= score).length ?? 0) + 1;
+  const isMe = (r?: ScoreRow) => !!r && r.id === mine?.id;
+  const top = rows?.[0]?.score || 1;
 
+  return (
+    <section aria-labelledby="board-title" className="overflow-hidden rounded-[2rem] border border-white/10 bg-ink-800">
       <div aria-live="polite">
         {finished && score > 0 && rows && (
-          <div className="mt-5 rounded-2xl border border-accent/30 bg-accent/10 p-4">
+          <div className="bg-accent/10 p-5 sm:px-7 sm:py-6">
             {canSave ? (
-              <form onSubmit={submit}>
-                <label htmlFor="score-name" className="text-sm text-zinc-200"><b className="font-display text-lg text-accent">{score}</b> · {t.enter}</label>
-                <div className="mt-3 flex flex-wrap gap-2">
+              <form onSubmit={submit} className="grid gap-x-8 gap-y-3 sm:grid-cols-[1fr_1.35fr] sm:items-center">
+                <label htmlFor="score-name" className="text-zinc-300"><b className="block font-display text-3xl font-bold leading-tight tracking-tight text-accent">{t.place.replace("{n}", String(place))}</b> {t.enter}</label>
+                <div className="min-w-0">
+                <div className="flex flex-wrap gap-2">
                   <input id="score-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={NAME_MAX} required autoComplete="nickname" placeholder={t.name} aria-describedby="score-hint"
                     className="min-h-11 min-w-0 flex-1 basis-40 rounded-full border border-white/15 bg-ink px-4 text-base text-zinc-100 outline-none placeholder:text-zinc-500 focus:border-accent focus:ring-2 focus:ring-accent/25" />
-                  <button disabled={saving} className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full bg-accent px-6 text-sm font-semibold text-black transition hover:bg-accent-soft disabled:opacity-60 sm:flex-none">
+                  <button disabled={saving} className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-accent px-6 text-sm font-semibold text-black transition hover:bg-accent-soft disabled:opacity-60 sm:flex-none">
                     {saving && <Loader2 size={16} className="animate-spin" aria-hidden />}{saving ? t.saving : t.save}
                   </button>
                 </div>
                 <p id="score-hint" className="mt-2 text-xs text-zinc-400">{t.hint}</p>
-                {error && <p role="alert" className="mt-2 text-sm text-red-400">{error}</p>}
+                {error && <p role="alert" className="mt-2 text-sm text-red-400 light:text-red-700">{error}</p>}
+                </div>
               </form>
             ) : (
-              <p className="text-sm text-zinc-200">{saved ? `🏆 ${t.saved}` : <>{t.yours}: <b className="text-accent">{score}</b>. {beaten ? t.keep : t.need.replace("{n}", String(last - score + 1))}</>}</p>
+              <p className="text-zinc-200"><b className="block font-display text-2xl font-bold tracking-tight text-accent">{saved ? t.saved : `${t.yours}: ${score}`}</b>{!saved && (beaten ? t.keep : t.need.replace("{n}", String(last - score + 1)))}</p>
             )}
           </div>
         )}
       </div>
 
-      {failed && !rows ? (
-        <p className="mt-5 text-sm text-zinc-400">{t.failed} <button type="button" onClick={load} className="min-h-10 px-2 font-semibold text-accent hover:underline">{t.retry}</button></p>
-      ) : (
-        <>
-          {rows?.length === 0 && <p className="mt-4 text-sm text-zinc-400">{t.empty}</p>}
-          <ol className="mt-4 grid gap-x-10 sm:grid-flow-col sm:grid-cols-2 sm:grid-rows-5" aria-busy={!rows}>
-            {Array.from({ length: BOARD_SIZE }, (_, i) => {
+      <div className="grid sm:grid-cols-[1.2fr_1fr]">
+        {/* Tiga teratas berdiri di atas awan */}
+        <div className="score-top">
+          <h3 id="board-title" className="font-display text-2xl font-bold leading-tight tracking-tight text-zinc-100">{t.title} <span className="block text-base font-medium text-zinc-400">{GAME_LABEL[game]}</span></h3>
+          {failed && !rows ? (
+            <p className="mt-3 text-sm text-zinc-200">{t.failed} <button type="button" onClick={load} className="min-h-10 px-2 font-semibold text-accent hover:underline">{t.retry}</button></p>
+          ) : rows?.length === 0 && <p className="mt-3 max-w-56 text-zinc-200">{t.empty}</p>}
+          <ol className="score-clouds" aria-busy={!rows}>
+            {[0, 1, 2].map((i) => {
               const r = rows?.[i];
-              const me = !!r && r.id === mine?.id;
               return (
-                <li key={r?.id ?? `kosong-${i}`} aria-hidden={!r || undefined} className={clsx("flex min-h-11 items-center gap-3 border-b border-white/[0.07] text-[.95rem]", me && "text-accent", !r && !rows && "animate-pulse")}>
-                  <span className={clsx("w-6 shrink-0 text-right font-display font-bold tabular-nums", r && i < 3 ? "text-accent" : "text-zinc-500")}>{i + 1}</span>
-                  <span className={clsx("min-w-0 flex-1 truncate", me && "font-semibold", !r && "text-zinc-600")}>{r ? r.name : "—"}{me && <span className="ml-2 text-xs font-normal">({t.you})</span>}</span>
-                  {r && <span className="font-display font-bold tabular-nums">{r.score}</span>}
+                <li key={r ? `${r.id}-${r.score}` : `kosong-${i}`} aria-hidden={!r || undefined} data-empty={!r || undefined} data-me={isMe(r) || undefined}>
+                  {r && (
+                    <span className="block px-1">
+                      {i === 0 && <Star size={26} className="mx-auto mb-1 fill-current text-[#ffd97a] light:text-[#f0a03c]" aria-hidden />}
+                      <span className="line-clamp-2 text-sm font-medium leading-tight text-zinc-100 [overflow-wrap:anywhere]">{r.name}{isMe(r) && ` (${t.you})`}</span>
+                      <span className={clsx("block font-display font-bold leading-none tracking-tight tabular-nums text-zinc-100", i ? "mt-1 text-2xl" : "mt-1.5 text-4xl")}>{r.score}</span>
+                    </span>
+                  )}
+                  <span className="score-cloud">
+                    <svg viewBox="0 0 100 36" aria-hidden><rect y="13" width="100" height="21" rx="10.5" /><ellipse cx="32" cy="18" rx="19" ry="14" /><ellipse cx="64" cy="16.5" rx="23" ry="15.5" /></svg>
+                    <b>{i + 1}</b>
+                  </span>
                 </li>
               );
             })}
           </ol>
-        </>
-      )}
+        </div>
+
+        {/* Peringkat 4 sampai 10; garisnya membandingkan skor dengan juara satu */}
+        <ol start={4} className={clsx("grid content-center px-5 py-4 sm:px-7", rows && rows.length < 4 && "max-sm:hidden")} aria-busy={!rows}>
+          {Array.from({ length: BOARD_SIZE - 3 }, (_, n) => {
+            const r = rows?.[n + 3];
+            const me = isMe(r);
+            return (
+              <li key={r?.id ?? `kosong-${n}`} aria-hidden={!r || undefined} className={clsx("relative flex min-h-11 items-center gap-3", !rows && "animate-pulse", rows && !r && "max-sm:hidden")}>
+                <span className={clsx("w-6 shrink-0 font-display font-bold tabular-nums", me ? "text-accent" : "text-zinc-500")}>{n + 4}</span>
+                <span className={clsx("min-w-0 flex-1 truncate", me ? "font-semibold text-accent" : "text-zinc-200")}>{r?.name}{me && <span className="ml-2 text-xs font-normal">({t.you})</span>}</span>
+                {r && <span className={clsx("font-display font-bold tabular-nums", me ? "text-accent" : "text-zinc-100")}>{r.score}</span>}
+                <span aria-hidden className="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-white/[0.08]">
+                  {r && <span className={clsx("block h-full rounded-full", me ? "bg-accent" : "bg-accent/50")} style={{ width: `${Math.max(3, (r.score / top) * 100)}%` }} />}
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
     </section>
   );
 }
