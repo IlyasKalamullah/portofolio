@@ -97,14 +97,15 @@ export function Leaderboard({ game, finished }: { game: GameKey; finished: Finis
   const place = (rows?.filter((r) => r.id !== mine?.id && r.score >= score).length ?? 0) + 1;
   const isMe = (r?: ScoreRow) => !!r && r.id === mine?.id;
   const top = rows?.[0]?.score || 1;
+  const listed = (rows?.length ?? 0) > 3; // daftar baru muncul saat ada peringkat 4
 
   return (
-    <section aria-labelledby="board-title" className="overflow-hidden rounded-[2rem] border border-white/10 bg-ink-800">
+    <section aria-labelledby="board-title" className="flex flex-col overflow-hidden rounded-[2rem] border border-white/10 bg-ink-800">
       <div aria-live="polite">
         {finished && score > 0 && rows && (
           <div className="bg-accent/10 p-5 sm:px-7 sm:py-6">
             {canSave ? (
-              <form onSubmit={submit} className="grid gap-x-8 gap-y-3 sm:grid-cols-[1fr_1.35fr] sm:items-center">
+              <form onSubmit={submit} className="grid gap-x-8 gap-y-3 sm:grid-cols-[1fr_1.35fr] sm:items-center lg:grid-cols-1">
                 <label htmlFor="score-name" className="text-zinc-300"><b className="block font-display text-3xl font-bold leading-tight tracking-tight text-accent">{t.place.replace("{n}", String(place))}</b> {t.enter}</label>
                 <div className="min-w-0">
                 <div className="flex flex-wrap gap-2">
@@ -125,7 +126,7 @@ export function Leaderboard({ game, finished }: { game: GameKey; finished: Finis
         )}
       </div>
 
-      <div className="grid sm:grid-cols-[1.2fr_1fr]">
+      <div className={clsx("grid flex-1", listed && "sm:grid-cols-[1.2fr_1fr] lg:grid-cols-1 lg:grid-rows-[1fr_auto]")}>
         {/* Tiga teratas berdiri di atas awan */}
         <div className="score-top">
           <h3 id="board-title" className="font-display text-2xl font-bold leading-tight tracking-tight text-zinc-100">{t.title} <span className="block text-base font-medium text-zinc-400">{GAME_LABEL[game]}</span></h3>
@@ -155,22 +156,21 @@ export function Leaderboard({ game, finished }: { game: GameKey; finished: Finis
         </div>
 
         {/* Peringkat 4 sampai 10; garisnya membandingkan skor dengan juara satu */}
-        <ol start={4} className={clsx("grid content-center px-5 py-4 sm:px-7", rows && rows.length < 4 && "max-sm:hidden")} aria-busy={!rows}>
-          {Array.from({ length: BOARD_SIZE - 3 }, (_, n) => {
-            const r = rows?.[n + 3];
+        {listed && <ol start={4} className="grid content-center px-5 py-4 sm:px-7 lg:px-5 lg:pt-0">
+          {rows!.slice(3, BOARD_SIZE).map((r, n) => {
             const me = isMe(r);
             return (
-              <li key={r?.id ?? `kosong-${n}`} aria-hidden={!r || undefined} className={clsx("relative flex min-h-11 items-center gap-3", !rows && "animate-pulse", rows && !r && "max-sm:hidden")}>
+              <li key={r.id} className="relative flex min-h-11 items-center gap-3">
                 <span className={clsx("w-6 shrink-0 font-display font-bold tabular-nums", me ? "text-accent" : "text-zinc-500")}>{n + 4}</span>
-                <span className={clsx("min-w-0 flex-1 truncate", me ? "font-semibold text-accent" : "text-zinc-200")}>{r?.name}{me && <span className="ml-2 text-xs font-normal">({t.you})</span>}</span>
-                {r && <span className={clsx("font-display font-bold tabular-nums", me ? "text-accent" : "text-zinc-100")}>{r.score}</span>}
+                <span className={clsx("min-w-0 flex-1 truncate", me ? "font-semibold text-accent" : "text-zinc-200")}>{r.name}{me && <span className="ml-2 text-xs font-normal">({t.you})</span>}</span>
+                <span className={clsx("font-display font-bold tabular-nums", me ? "text-accent" : "text-zinc-100")}>{r.score}</span>
                 <span aria-hidden className="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-white/[0.08]">
-                  {r && <span className={clsx("block h-full rounded-full", me ? "bg-accent" : "bg-accent/50")} style={{ width: `${Math.max(3, (r.score / top) * 100)}%` }} />}
+                  <span className={clsx("block h-full rounded-full", me ? "bg-accent" : "bg-accent/50")} style={{ width: `${Math.max(3, (r.score / top) * 100)}%` }} />
                 </span>
               </li>
             );
           })}
-        </ol>
+        </ol>}
       </div>
     </section>
   );
