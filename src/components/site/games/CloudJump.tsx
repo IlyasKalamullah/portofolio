@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useT } from "../Lang";
 import { Play, RotateCcw, Star as StarIcon, Trophy } from "lucide-react";
 import { useBest } from "./useBest";
+import type { GameEvents } from "./Leaderboard";
 import { Overlay, StartButton, Stat } from "./BugSmasher";
 import { H, W, PLAYER_H, createGame, score, step, type Cloud, type Game } from "./cloudRules";
 
@@ -18,7 +19,7 @@ const NIGHT = Array.from({ length: 46 }, (_, i) => ({ x: (i * 137.5) % W, y: (i 
 const mix = (a: RGB, b: RGB, t: number) => a.map((v, i) => Math.round(v + (b[i] - v) * t)) as RGB;
 const css = (c: RGB, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
 
-export function CloudJump() {
+export function CloudJump({ onStart, onEnd }: GameEvents) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const t = useT().games;
@@ -46,10 +47,11 @@ export function CloudJump() {
       st.playing = false;
       setNewBest(submitBest(next.score));
       setPhase("over");
+      onEnd(next.score);
       return;
     }
     st.raf = requestAnimationFrame(loop);
-  }, [draw, submitBest]);
+  }, [draw, submitBest, onEnd]);
 
   const run = useCallback(() => {
     const st = s.current;
@@ -63,9 +65,10 @@ export function CloudJump() {
     setHud({ score: 0, stars: 0 });
     setNewBest(false);
     setPhase("playing");
+    onStart();
     box.current?.focus({ preventScroll: true });
     run();
-  }, [run]);
+  }, [run, onStart]);
 
   // ukuran canvas mengikuti kotak game (tajam di layar retina)
   useEffect(() => {

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useT } from "../Lang";
 import { Play, RotateCcw, Trophy, Coffee, Gauge } from "lucide-react";
 import { useBest } from "./useBest";
+import type { GameEvents } from "./Leaderboard";
 import { Overlay, StartButton, Stat } from "./BugSmasher";
 
 type Obstacle = { x: number; w: number; h: number; y: number; kind: "bug" | "bug2" | "deadline" };
@@ -24,7 +25,7 @@ function readTheme() {
   DASH = light ? "rgba(194,98,15,.45)" : "rgba(244,164,78,.35)";
 }
 
-export function DevRunner() {
+export function DevRunner({ onStart, onEnd }: GameEvents) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const t = useT().games;
@@ -135,6 +136,7 @@ export function DevRunner() {
         setHud({ score: final, coffee: st.coffee, speed: st.speed / 360 });
         setNewBest(submitBest(final));
         setPhase("over");
+        onEnd(final);
         return;
       }
     }
@@ -148,7 +150,7 @@ export function DevRunner() {
     if (Math.floor(st.t * 10) !== Math.floor((st.t - dt) * 10))
       setHud({ score: Math.floor(st.dist / 10) + st.bonus, coffee: st.coffee, speed: st.speed / 360 });
     st.raf = requestAnimationFrame(loop);
-  }, [draw, submitBest]);
+  }, [draw, submitBest, onEnd]);
 
   const start = useCallback(() => {
     const st = s.current;
@@ -156,10 +158,11 @@ export function DevRunner() {
     setHud({ score: 0, coffee: 0, speed: 1 });
     setNewBest(false);
     setPhase("playing");
+    onStart();
     cancelAnimationFrame(st.raf);
     st.raf = requestAnimationFrame(loop);
     box.current?.focus({ preventScroll: true });
-  }, [loop]);
+  }, [loop, onStart]);
 
   const jump = useCallback(() => {
     const st = s.current;

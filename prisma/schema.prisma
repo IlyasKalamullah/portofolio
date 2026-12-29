@@ -132,3 +132,17 @@ model CvDraft {
   data      Json
   updatedAt DateTime @updatedAt
 }
+
+/// Papan skor mini game: satu baris (skor terbaik) per pemain per game
+model Score {
+  id        Int      @id @default(autoincrement())
+  game      String   // "smash" | "run" | "cloud"
+  player    String   // kode acak di browser pemain, tidak pernah ditampilkan
+  name      String
+  score     Int
+  runId     String   @unique // satu permainan hanya bisa dikirim sekali
+  createdAt DateTime @default(now())
+
+  @@unique([game, player])
+  @@index([game, score(sort: Desc)])
+}

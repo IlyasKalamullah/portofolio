@@ -129,3 +129,9 @@ export async function deleteMessage(id: number) {
   await prisma.message.delete({ where: { id } });
   revalidatePath("/admin", "layout");
 }
+
+export async function deleteScore(id: number) {
+  await requireAdmin();
+  await prisma.score.deleteMany({ where: { id } });
+  revalidatePath("/admin/scores");
+}

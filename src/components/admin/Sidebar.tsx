@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
-import { Award, Briefcase, FileUser, ExternalLink, FolderKanban, GraduationCap, House, LogOut, Mail, Menu, Sparkles, User, X } from "lucide-react";
+import { Award, Briefcase, FileUser, ExternalLink, FolderKanban, GraduationCap, House, LogOut, Mail, Menu, Sparkles, Trophy, User, X } from "lucide-react";
 import clsx from "clsx";
 import { logout } from "@/app/admin/actions";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -14,6 +14,7 @@ const nav = [
   { items: [
     { href: "/admin", label: "Beranda", icon: House },
     { href: "/admin/messages", label: "Pesan", icon: Mail },
+    { href: "/admin/scores", label: "Papan skor", icon: Trophy },
   ] },
   { title: "Isi website", items: [
     { href: "/admin/profile", label: "Profil", icon: User },

@@ -5,6 +5,7 @@ import { useT } from "../Lang";
 import clsx from "clsx";
 import { Play, RotateCcw, Timer, Trophy, Zap } from "lucide-react";
 import { useBest } from "./useBest";
+import type { GameEvents } from "./Leaderboard";
 
 type Kind = "bug" | "fast" | "feature";
 type Mole = { id: number; cell: number; kind: Kind; born: number; ttl: number; hit?: number };
@@ -16,7 +17,7 @@ const DURATION = 30_000;
 const POINTS: Record<Kind, number> = { bug: 10, fast: 20, feature: -15 };
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
-export function BugSmasher() {
+export function BugSmasher({ onStart, onEnd }: GameEvents) {
   const t = useT().games;
   const [phase, setPhase] = useState<"idle" | "playing" | "over">("idle");
   const [, force] = useState(0);
@@ -31,7 +32,8 @@ export function BugSmasher() {
     clearInterval(timer.current);
     setNewBest(submitBest(g.current.score));
     setPhase("over");
-  }, [submitBest]);
+    onEnd(g.current.score);
+  }, [submitBest, onEnd]);
 
   const tick = useCallback(() => {
     const s = g.current;
@@ -69,6 +71,7 @@ export function BugSmasher() {
     g.current = { start: performance.now(), score: 0, combo: 0, hits: 0, misses: 0, moles: [], pops: [], nextSpawn: performance.now() + 400, id: 0 };
     setNewBest(false);
     setPhase("playing");
+    onStart();
     clearInterval(timer.current);
     timer.current = setInterval(tick, 50);
   };
@@ -139,7 +142,7 @@ export function BugSmasher() {
                   </span>
                 )}
                 {pop && (
-                  <span key={pop.id} className={clsx("pointer-events-none absolute inset-x-0 top-1 animate-float-up text-center font-display text-sm font-bold", pop.good ? "text-accent" : "text-red-400")}>
+                  <span key={`poin-${pop.id}`} className={clsx("pointer-events-none absolute inset-x-0 top-1 animate-float-up text-center font-display text-sm font-bold", pop.good ? "text-accent" : "text-red-400")}>
                     {pop.text}
                   </span>
                 )}
