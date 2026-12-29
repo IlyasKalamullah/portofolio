@@ -55,7 +55,7 @@ export default async function Home() {
         <Skills skills={skills} />
         <Certificates certificates={certificates} />
         <section id="games" className="mx-auto max-w-6xl scroll-mt-16 px-5 py-24 sm:py-32">
-          <SectionTitle title="Istirahat sejenak" desc="Dua mini game buatan saya sendiri. Coba kalahkan skor terbaikmu!" />
+          <SectionTitle title="Istirahat sejenak" desc="Tiga mini game buatan saya sendiri. Coba kalahkan skor terbaikmu!" />
           <div className="reveal">
             <GamesSection />
           </div>
