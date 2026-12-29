@@ -16,7 +16,7 @@ import { ScrollFx } from "@/components/site/ScrollFx";
 import { skillIcon } from "@/components/site/skillIcons";
 import { ScrollProgress } from "@/components/site/ScrollProgress";
 import { LangProvider } from "@/components/site/Lang";
-import { alternates, dict, type Lang } from "@/lib/i18n";
+import { alternates, dict, localPath, shareImage, type Lang } from "@/lib/i18n";
 import { localizePortfolio, localizeProfile } from "@/lib/localize";
 import { primaryRole } from "@/lib/text";
 
@@ -27,7 +27,7 @@ export async function homeMetadata(lang: Lang): Promise<Metadata> {
     title: { absolute: title },
     description: p.tagline || p.bio.slice(0, 160),
     alternates: alternates(lang, "/"),
-    openGraph: { title, description: p.tagline, locale: lang === "en" ? "en_US" : "id_ID", images: p.avatarUrl ? [p.avatarUrl] : [] },
+    openGraph: { title, description: p.tagline, locale: lang === "en" ? "en_US" : "id_ID", type: "website", url: localPath(lang, "/"), siteName: p.name, images: [shareImage(lang)] },
   };
 }
 

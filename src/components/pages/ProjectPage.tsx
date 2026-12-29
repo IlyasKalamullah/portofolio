@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight, ListChecks, UserRound } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { getProfile } from "@/lib/data";
-import { alternates, dict, localPath, type Lang } from "@/lib/i18n";
+import { alternates, dict, localPath, shareImage, type Lang } from "@/lib/i18n";
 import { localizeProjects } from "@/lib/localize";
 import { LangProvider, LangSwitch } from "@/components/site/Lang";
 import { GithubIcon } from "@/components/site/Icons";
@@ -18,7 +18,7 @@ export async function projectMetadata(lang: Lang, slug: string): Promise<Metadat
   const found = await getProject(slug);
   if (!found) return {};
   const [p] = await localizeProjects(lang, [found]);
-  return { title: p.title, description: p.summary, alternates: alternates(lang, `/projects/${slug}`), openGraph: { images: p.imageUrl ? [p.imageUrl] : [] } };
+  return { title: p.title, description: p.summary, alternates: alternates(lang, `/projects/${slug}`), openGraph: { title: p.title, description: p.summary, url: localPath(lang, `/projects/${slug}`), images: [p.imageUrl || shareImage(lang)] } };
 }
 
 export async function ProjectPage({ lang, slug }: { lang: Lang; slug: string }) {

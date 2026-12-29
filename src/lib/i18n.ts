@@ -123,3 +123,5 @@ export const alternates = (lang: Lang, path: string) => ({
   canonical: localPath(lang, path),
   languages: { id: path, en: localPath("en", path), "x-default": path },
 });
+/** Gambar yang muncul saat link dibagikan (public/og). Nama dan profesi tertulis di gambarnya, jadi buat ulang bila berubah. */
+export const shareImage = (lang: Lang) => ({ url: `/og/${lang}.jpg`, width: 1200, height: 630, alt: "Ilyas Kalamullah, Full-Stack Developer" });
