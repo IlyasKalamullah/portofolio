@@ -3,6 +3,8 @@ import "./globals.css";
 import { themeInitScript } from "@/components/ThemeToggle";
 
 export const metadata: Metadata = {
+  // alamat lengkap untuk tautan versi bahasa dan gambar berbagi; ganti bila memakai domain sendiri
+  metadataBase: new URL("https://ilyaskalamullah.vercel.app"),
   title: { default: "Portfolio", template: "%s — Portfolio" },
   description: "Website portofolio pribadi",
 };
