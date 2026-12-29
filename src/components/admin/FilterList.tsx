@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import { Search } from "lucide-react";
+import { SortableList, type ReorderAction } from "./SortableList";
 import { inputCls } from "./ui";
 
-export type FilterItem = { id: number; text: string; group?: string; row: React.ReactNode };
+export type FilterItem = { id: number; label: string; text: string; group?: string; row: React.ReactNode };
 export type Layout = "list" | "gallery" | "tiles";
 
 const layouts: Record<Layout, string> = {
@@ -13,8 +14,8 @@ const layouts: Record<Layout, string> = {
   tiles: "grid gap-3 min-[380px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 min-[1800px]:grid-cols-5",
 };
 
-/** Daftar data; kotak pencarian muncul bila datanya sudah banyak. */
-export function FilterList({ items, label, layout }: { items: FilterItem[]; label: string; layout: Layout }) {
+/** Daftar data; kotak pencarian muncul bila datanya sudah banyak. `reorder` membuat datanya bisa digeser (kecuali saat mencari). */
+export function FilterList({ items, label, layout, reorder }: { items: FilterItem[]; label: string; layout: Layout; reorder?: ReorderAction }) {
   const [q, setQ] = useState("");
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
   const shown = items.filter((i) => words.every((w) => i.text.toLowerCase().includes(w)));
@@ -28,7 +29,7 @@ export function FilterList({ items, label, layout }: { items: FilterItem[]; labe
         </div>
       )}
       <div className="space-y-10">
-        {groups.map((g) => (
+        {reorder && !words.length ? <div><SortableList items={items} action={reorder} className={layouts[layout]} /></div> : groups.map((g) => (
           <section key={g}>
             {g && <h2 className="mb-4 font-display text-xl font-bold tracking-tight">{g}</h2>}
             <ul className={layouts[layout]}>

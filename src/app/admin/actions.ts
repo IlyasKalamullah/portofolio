@@ -92,6 +92,31 @@ export async function deleteItem(resourceKey: string, id: number) {
   revalidatePath("/", "layout");
 }
 
+/** Simpan urutan baru hasil geser: `ids` berisi semua data, dari yang paling atas. */
+export async function reorderItems(resourceKey: string, ids: number[]): Promise<{ error?: string }> {
+  await requireAdmin();
+  const res = getResource(resourceKey);
+  if (!res?.sortable || !Array.isArray(ids) || !ids.every(Number.isInteger)) return { error: "Urutan tidak valid." };
+
+  try {
+    const table = delegate(res.model);
+    const rows: { id: number; order: number }[] = await table.findMany({ select: { id: true, order: true } });
+    const now = new Map(rows.map((r) => [r.id, r.order]));
+    if (ids.length !== rows.length || new Set(ids).size !== rows.length || !ids.every((id) => now.has(id))) {
+      revalidatePath("/", "layout");
+      return { error: "Data baru saja berubah di tempat lain. Daftar sudah dimuat ulang, silakan geser lagi." };
+    }
+    // mulai dari 1, supaya data baru (urutan 0) muncul paling atas
+    const changed = ids.map((id, i) => ({ id, order: i + 1 })).filter((r) => now.get(r.id) !== r.order);
+    await prisma.$transaction(changed.map((r) => table.update({ where: { id: r.id }, data: { order: r.order } })));
+  } catch (e) {
+    console.error(e);
+    return { error: "Urutan gagal disimpan. Coba lagi." };
+  }
+  revalidatePath("/", "layout");
+  return {};
+}
+
 // ---------- Pesan ----------
 export async function toggleMessageRead(id: number, read: boolean) {
   await requireAdmin();

@@ -25,6 +25,8 @@ export type Resource = {
   subtitleField?: string;
   imageField?: string;
   badgeField?: string;
+  /** Urutan data diatur dengan menggeser kartunya di halaman daftar. */
+  sortable?: boolean;
   fields: Field[];
 };
 
@@ -63,6 +65,7 @@ export const resources: Resource[] = [
     titleField: "role",
     subtitleField: "company",
     imageField: "logoUrl",
+    sortable: true,
     fields: [
       { name: "role", section: "Pekerjaan", label: "Posisi", type: "text", required: true, half: true },
       { name: "company", label: "Perusahaan / Organisasi", type: "text", required: true, half: true },
@@ -83,6 +86,7 @@ export const resources: Resource[] = [
     singular: "Pendidikan",
     titleField: "school",
     subtitleField: "degree",
+    sortable: true,
     fields: [
       { name: "school", section: "Sekolah", label: "Institusi", type: "text", required: true },
       { name: "degree", label: "Jenjang / Gelar", type: "text", required: true, half: true, placeholder: "S1" },

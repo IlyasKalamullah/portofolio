@@ -5,7 +5,7 @@ import { Check, FileText, ImageOff, Plus, Star, Trash2 } from "lucide-react";
 import { isPdf } from "@/lib/file";
 import { prisma } from "@/lib/prisma";
 import { getResource } from "@/lib/resources";
-import { deleteItem } from "@/app/admin/actions";
+import { deleteItem, reorderItems } from "@/app/admin/actions";
 import { PageHeader } from "@/components/admin/PageHeader";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
 import { FilterList, type Layout } from "@/components/admin/FilterList";
@@ -42,7 +42,7 @@ export default async function ResourceList({ params, searchParams }: { params: P
 
   return (
     <>
-      <PageHeader title={res.label} desc={items.length ? `${items.length} data, diurutkan dari angka urutan terkecil.` : undefined}>
+      <PageHeader title={res.label} desc={items.length ? res.sortable ? `${items.length} data.${items.length > 1 ? " Geser pegangan di kiri kartu untuk mengubah urutannya di website dan CV." : ""}` : `${items.length} data, diurutkan dari angka urutan terkecil.` : undefined}>
         <Link href={`/admin/${res.key}/new`} className={btnPrimary}><Plus size={18} /> Tambah {res.singular.toLowerCase()}</Link>
       </PageHeader>
 
@@ -51,7 +51,7 @@ export default async function ResourceList({ params, searchParams }: { params: P
       {items.length === 0 ? (
         <p className="text-zinc-400">Belum ada data. Pilih “Tambah {res.singular.toLowerCase()}” untuk mengisi yang pertama.</p>
       ) : (
-        <FilterList layout={layout} label={res.label} items={items.map((item) => {
+        <FilterList layout={layout} label={res.label} reorder={res.sortable && items.length > 1 ? reorderItems.bind(null, res.key) : undefined} items={items.map((item) => {
           const title = item[res.titleField] as string;
           const period = item.startDate ? [item.startDate, item.current ? "Sekarang" : item.endDate].filter(Boolean).join(" sampai ") : item.date ?? item.year;
           const detail = [groupField === res.subtitleField ? null : res.subtitleField && item[res.subtitleField], item.field, period].filter(Boolean).join(", ");
@@ -59,6 +59,7 @@ export default async function ResourceList({ params, searchParams }: { params: P
           const remove = <ConfirmButton action={deleteItem.bind(null, res.key, item.id)} confirmTitle={`Hapus ${title}?`} className={clsx(btnIcon, "relative z-10 -mr-2 -mt-1 hover:!text-red-500")} title={`Hapus ${title}`}><Trash2 size={17} /></ConfirmButton>;
           return {
             id: item.id,
+            label: title,
             group: groupField ? item[groupField] || "Lainnya" : undefined,
             text: [title, detail, groupField && item[groupField]].filter(Boolean).join(" "),
             row: layout === "tiles" ? (
@@ -87,13 +88,12 @@ export default async function ResourceList({ params, searchParams }: { params: P
                 </div>
               </div>
             ) : (
-              <div className={clsx(card, "flex items-center gap-4 p-4 sm:gap-6 sm:px-6")}>
+              <div className={clsx(card, "flex items-center gap-4 p-4 sm:gap-6 sm:px-6", res.sortable && items.length > 1 && "!pl-12 sm:!pl-14")}>
                 <span className="w-14 shrink-0 font-display text-2xl font-bold tabular-nums tracking-tight text-accent sm:w-20 sm:text-4xl">{/\d{4}/.exec(item.startDate)?.[0] ?? ""}</span>
                 <div className="min-w-0 flex-1">
                   {link}
                   {detail && <p className="mt-0.5 line-clamp-2 text-sm text-zinc-500">{detail}</p>}
                 </div>
-                <span className="hidden text-sm tabular-nums text-zinc-500 md:block">Urutan {item.order}</span>
                 {remove}
               </div>
             ),
